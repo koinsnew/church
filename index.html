@@ -335,6 +335,133 @@
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .print-only { display: none; }
 
+    /* ══ 연말결산 (기간 보고서) ══ */
+    .yr-long { display: inline; }
+    .report-view { position: fixed; inset: 0; z-index: 1500; background: var(--paper); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .report-view[hidden] { display: none; }
+    body.report-open { overflow: hidden; }
+    .rv-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 10px 20px; background: var(--sheet); border-bottom: 1px solid var(--rule); box-shadow: inset 0 -3px 0 -2px var(--gold-line); }
+    .rv-bar h2 { flex: 1; margin: 0; font-family: var(--serif); font-size: 20px; font-weight: 800; color: var(--navy); text-align: center; }
+    .rv-body { max-width: 980px; margin: 0 auto; padding: 18px 16px 48px; display: grid; gap: 16px; }
+    .rv-filter { display: grid; gap: 14px; }
+    .rv-year { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .rv-year button { width: 48px; height: 48px; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--sheet); font-size: 20px; font-weight: 800; color: var(--navy); cursor: pointer; }
+    .rv-year button:disabled { opacity: .35; cursor: default; }
+    .rv-year strong { min-width: 150px; text-align: center; font-family: var(--serif); font-size: 24px; color: var(--ink); }
+    .rv-range { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; justify-content: center; }
+    .rv-range label { display: grid; gap: 4px; font-size: 14px; font-weight: 700; color: var(--ink-2); }
+    .rv-range input { height: 48px; padding: 0 10px; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--sheet); font: inherit; font-size: 16px; font-weight: 700; color: var(--ink); min-width: 150px; }
+    .rv-range .tilde { padding-bottom: 12px; font-weight: 800; color: var(--ink-3); }
+    .rv-range .btn-primary { height: 48px; }
+    .rv-hint { margin: 0; text-align: center; font-size: 14px; color: var(--ink-3); }
+    .rv-status { padding: 40px 10px; text-align: center; font-size: 17px; color: var(--ink-2); }
+    .rv-status.err { color: var(--red); }
+    .rv-sum { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--rule); border-radius: 4px; background: var(--sheet); }
+    .rv-sum > div { padding: 14px 12px; border-left: 1px solid var(--rule); display: grid; gap: 2px; }
+    .rv-sum > div:first-child { border-left: none; }
+    .rv-sum span { font-size: 14px; font-weight: 700; color: var(--ink-3); }
+    .rv-sum b { font-size: 20px; font-weight: 800; white-space: nowrap; }
+    .rv-sum .is-in b { color: var(--navy); } .rv-sum .is-out b { color: var(--red); }
+    .rv-sum .is-end { background: var(--navy-soft); } .rv-sum .is-end b { color: var(--navy); }
+    .rv-note { margin: 8px 0 0; font-size: 13.5px; color: var(--ink-3); }
+    .rv-table { width: 100%; border-collapse: collapse; font-size: 16px; }
+    .rv-table th { padding: 8px 6px; font-size: 14px; font-weight: 700; color: var(--ink-3); text-align: right; border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+    .rv-table th:first-child, .rv-table td:first-child { text-align: left; }
+    .rv-table td { padding: 9px 6px; text-align: right; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rv-table td:first-child { white-space: normal; font-weight: 700; }
+    .rv-table tr.sub td { font-size: 14.5px; color: var(--ink-2); padding-top: 5px; padding-bottom: 5px; }
+    .rv-table tr.sub td:first-child { font-weight: 500; padding-left: 18px; }
+    .rv-table tr.sub td:first-child::before { content: '· '; color: var(--gold); }
+    .rv-table tfoot td { border-top: 3px double var(--gold-line); border-bottom: none; font-weight: 800; font-size: 17px; }
+    .rv-table .in { color: var(--navy); } .rv-table .out { color: var(--red); } .rv-table .neg { color: var(--red); }
+    .rv-table .muted { color: var(--ink-3); font-weight: 500; }
+    .rv-table tbody tr.go { cursor: pointer; } .rv-table tbody tr.go:hover td { background: var(--sheet-sub); }
+    .rv-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+    .rv-months { display: grid; gap: 12px; }
+    .rv-month { padding: 0; overflow: hidden; scroll-margin-top: 76px; }
+    .rv-month > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 14px 18px; }
+    .rv-month > summary::-webkit-details-marker { display: none; }
+    .rv-month > summary .m { font-family: var(--serif); font-size: 19px; font-weight: 800; min-width: 64px; }
+    .rv-month > summary .v { font-size: 15px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+    .rv-month > summary .v b { font-weight: 800; }
+    .rv-month > summary .chev { margin-left: auto; color: var(--ink-3); transition: transform .2s; }
+    .rv-month[open] > summary .chev { transform: rotate(180deg); }
+    .rv-month[open] > summary { border-bottom: 3px double var(--gold-line); }
+    .rv-month-body { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 12px 18px 16px; }
+    .rv-month-body h4 { margin: 0 0 4px; font-size: 15px; color: var(--ink-2); }
+    .rv-month-body .rv-table { font-size: 15px; }
+    .rv-month-body .rv-table td { padding: 6px 4px; }
+    .rv-empty { color: var(--ink-3); font-size: 14.5px; padding: 6px 0; }
+    .rv-print-head { display: none; }
+    .print-rv { display: none; }
+    .rv-month > summary { position: relative; padding-right: 46px !important; }
+    .rv-month > summary .chev { position: absolute; right: 14px; top: 50%; margin-top: -9px; }
+    .rv-month[open] > summary .chev { transform: rotate(180deg); }
+    @media (max-width: 999px) { .rv-sum { grid-template-columns: 1fr 1fr; } .rv-sum > div { border-left: none; border-top: 1px solid var(--rule); } .rv-sum > div:nth-child(-n+2) { border-top: none; } .rv-sum > div:nth-child(even) { border-left: 1px solid var(--rule); } .rv-sum .is-end { grid-column: 1 / -1; border-left: none !important; } }
+    @media (max-width: 720px) { .rv-two, .rv-month-body { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) {
+      .rv-bar { padding: 8px 10px; } .rv-bar h2 { font-size: 18px; }
+      .rv-body { padding: 12px 8px 40px; gap: 12px; }
+      .rv-table { font-size: 15px; } .rv-table td, .rv-table th { padding-left: 3px; padding-right: 3px; }
+      .rv-table .hide-sm { display: none; }
+      .rv-sum b { font-size: 18px; }
+      .rv-range input { min-width: 0; width: 100%; } .rv-range label { flex: 1 1 130px; } .rv-range .tilde { display: none; } .rv-range .btn-primary { flex: 1 1 100%; }
+      .rv-month > summary { padding: 12px 12px; gap: 2px 10px; } .rv-month > summary .m { min-width: 44px; font-size: 18px; } .rv-month-body { padding: 10px 12px 14px; }
+      .rv-body .sheet-title { flex-direction: column; align-items: flex-start; gap: 2px; font-size: 19px; }
+    }
+    @media (max-width: 440px) { .yr-long { display: none; } .nav-controls .btn-ghost svg { display: none; } .nav-controls .btn-ghost { padding: 0 10px; } .date-input-nav { width: 124px; } }
+
+    @media print {
+      body.report-open > *:not(#reportView) { display: none !important; }
+      body.report-open { padding: 0 !important; margin: 0 !important; background: #fff !important; color: #000 !important; overflow: visible !important; height: auto !important; font-size: 9.5pt; }
+      body.report-open #reportView { position: static !important; overflow: visible !important; background: #fff !important; display: block !important; }
+      body.report-open .rv-bar, body.report-open .rv-filter, body.report-open .chev, body.report-open .screen-only { display: none !important; }
+      body.report-open .rv-body { max-width: none; padding: 0; gap: 4mm; display: block; }
+      body.report-open .rv-body > * + *, body.report-open #rvOut > * + * { margin-top: 4mm; }
+      body.report-open .rv-print-head { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 3mm; border-bottom: 2.5pt double #000; }
+      body.report-open .rv-print-head .t { font-family: var(--serif); font-size: 18pt; font-weight: 800; }
+      body.report-open .rv-print-head .d { font-size: 10.5pt; margin-top: 2pt; }
+      body.report-open .rv-print-head .sign-table { border-collapse: collapse; font-size: 9pt; text-align: center; }
+      body.report-open .rv-print-head .sign-table th, body.report-open .rv-print-head .sign-table td { border: 0.75pt solid #000; width: 20mm; }
+      body.report-open .rv-print-head .sign-table th { padding: 1.5pt 0; }
+      body.report-open .rv-print-head .sign-table td { height: 13mm; }
+      body.report-open .sheet { border: none !important; box-shadow: none !important; padding: 0 !important; background: none !important; }
+      body.report-open .sheet-title { font-size: 12pt; margin: 0 0 1.5mm; padding-bottom: 1mm; border-bottom: 1.25pt solid #000; color: #000; break-after: avoid; }
+      body.report-open .sheet-title small { font-size: 8.5pt; color: #000; }
+      body.report-open .rv-sum { grid-template-columns: repeat(5, 1fr) !important; border: 0.75pt solid #000; border-radius: 0; background: none; }
+      body.report-open .rv-sum > div { padding: 1.5mm 2mm; border: none !important; border-left: 0.75pt solid #000 !important; grid-column: auto !important; background: none !important; }
+      body.report-open .rv-sum > div:first-child { border-left: none !important; }
+      body.report-open .rv-sum span { font-size: 8.5pt; color: #000; } body.report-open .rv-sum b { font-size: 11.5pt; color: #000 !important; }
+      body.report-open .rv-sum-title { display: none !important; }
+      body.report-open .rv-note { font-size: 8pt; color: #000; margin-top: 1mm; }
+      body.report-open .rv-table { font-size: 9pt; }
+      body.report-open .rv-table th { font-size: 8.5pt; color: #000; padding: 0.8mm 1.2mm; border-bottom: 0.75pt solid #000; }
+      body.report-open .rv-table td { padding: 0.7mm 1.2mm; border-bottom: 0.4pt solid #bbb; color: #000 !important; }
+      body.report-open .rv-table tr.sub td { font-size: 8.5pt; padding-top: 0.4mm; padding-bottom: 0.4mm; }
+      body.report-open .rv-table tfoot td { font-size: 9.5pt; border-top: 2pt double #000; }
+      body.report-open .rv-table .hide-sm { display: table-cell !important; }
+      body.report-open .rv-table tr { break-inside: avoid; }
+      body.report-open .rv-two { display: block !important; }
+      body.report-open .rv-two > * + * { margin-top: 4mm; }
+      body.report-open .print-rv { display: block !important; }
+      body.report-open .rv-cols { display: grid !important; grid-template-columns: repeat(var(--cols), 1fr); gap: 0 5mm; align-items: start; }
+      body.report-open .rv-cols .rv-table td:first-child { white-space: normal; word-break: keep-all; }
+      body.report-open .rv-ptotal { text-align: right; font-size: 9pt; padding-top: 1mm; border-top: 2pt double #000; margin-top: 0.5mm; }
+      body.report-open .rv-months { display: block !important; }
+      body.report-open .rv-month + .rv-month { margin-top: 3.5mm; }
+      body.report-open .rv-months-title { break-before: page; }
+      body.report-open .rv-month { break-inside: avoid; border: none; }
+      body.report-open .rv-month > summary { padding: 0.8mm 0; border-bottom: 1.25pt solid #000 !important; gap: 0 3mm; }
+      body.report-open .rv-month > summary .m { font-size: 10.5pt; min-width: 0; }
+      body.report-open .rv-month > summary .v { font-size: 8.5pt; color: #000; }
+      body.report-open .rv-month-body { display: grid !important; grid-template-columns: 1fr 2fr !important; gap: 5mm; padding: 1mm 0 0; }
+      body.report-open .rv-month .rv-cols { gap: 0 4mm; }
+      body.report-open .rv-month-body h4 { font-size: 8.5pt; color: #000; margin: 0; }
+      body.report-open .rv-month-body .rv-table { font-size: 8.5pt; }
+      body.report-open .rv-month-body .rv-table td { padding: 0.4mm 1mm; }
+      body.report-open .rv-empty { font-size: 8.5pt; padding: 0; color: #000; }
+    }
+
     /* ── 모바일·태블릿: 3화면 스와이프 (입력 ← 헌금 → 지출) ── */
     @media (max-width: 999px) {
       :root { --nav-h: 116px; }
@@ -524,6 +651,10 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>
         출력
       </button>
+      <button type="button" class="btn-ghost" id="btnYear" aria-label="연말결산 보고서 열기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h3M8 17h6"/></svg>
+        <span class="yr-long">연말</span>결산
+      </button>
     </div>
     <div class="panel-tabs" role="tablist" aria-label="화면 선택">
       <button type="button" role="tab" aria-selected="false" data-tab="0" aria-controls="panel0" id="tab0">입력</button>
@@ -544,6 +675,39 @@
       </table>
     </div>
   </div>
+
+
+  <!-- ── 연말결산 (기간 보고서) ── -->
+  <section class="report-view" id="reportView" hidden aria-labelledby="rvTitle">
+    <div class="rv-bar">
+      <button type="button" class="btn-ghost" id="rvBack">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        돌아가기
+      </button>
+      <h2 id="rvTitle">연말결산</h2>
+      <button type="button" class="btn-ghost" id="rvPrint" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>
+        출력
+      </button>
+    </div>
+    <div class="rv-body">
+      <div class="sheet rv-filter">
+        <div class="rv-year" role="group" aria-label="연도 선택">
+          <button type="button" id="rvPrevY" aria-label="이전 해">◀</button>
+          <strong id="rvYearLabel"></strong>
+          <button type="button" id="rvNextY" aria-label="다음 해">▶</button>
+        </div>
+        <div class="rv-range">
+          <label>시작일<input type="date" id="rvStart"></label>
+          <span class="tilde">~</span>
+          <label>마지막 날<input type="date" id="rvEnd"></label>
+          <button type="button" class="btn-primary" id="rvGo">기간으로 보기</button>
+        </div>
+        <p class="rv-hint">◀ ▶ 로 해를 바꾸면 1월 1일~12월 31일로 바로 보여줍니다. 기간을 바꾸려면 날짜를 고르고 '기간으로 보기'를 누르세요.</p>
+      </div>
+      <div id="rvOut"></div>
+    </div>
+  </section>
 
   <main class="panels" id="panels">
     <!-- ── 1. 입력 ── -->
@@ -940,6 +1104,7 @@
       $('btnBatchSave').addEventListener('click', saveAllPending);
       $('btnDiscard').addEventListener('click', discardAll);
       $('btnPrint').addEventListener('click', printReport);
+      bindYearReport();
       document.querySelectorAll('[data-action="cancel-edit"]').forEach(b => b.addEventListener('click', () => resetForm(b.dataset.type)));
       $('btnIncDelete').addEventListener('click', () => editMode && removePerson(editMode.person));
       $('btnExpDelete').addEventListener('click', () => editMode && removeExpense(editMode.row));
@@ -1695,6 +1860,214 @@
       printPages();
     }
 
+
+    // ══ 연말결산 (기간 보고서) ══════════════════════════
+    //  · 서버 getPeriodReport(시작, 끝) → 기간 안의 헌금·지출 줄 + 시작일 전 잔액
+    //  · 장부의 '이월금' 줄은 수입이 아니라 이월금으로 계산
+    const rv = { year: new Date().getFullYear(), data: null, loading: false };
+    const RV_MIN_YEAR = 2020;
+    function rvYmd(y, m, d) { return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
+    function rvDot(ymd) { const [y, m, d] = ymd.split('-').map(Number); return `${y}년 ${m}월 ${d}일`; }
+    function openYearReport() {
+      if (!$('reportView').hidden) return;
+      $('reportView').hidden = false; document.body.classList.add('report-open');
+      try { history.pushState({ rv: 1 }, ''); } catch (e) {}
+      $('reportView').scrollTop = 0;
+      if (!rv.data) rvSetYear(rv.year); else $('rvBack').focus();
+    }
+    function closeYearReport(fromPop) {
+      if ($('reportView').hidden) return;
+      $('reportView').hidden = true; document.body.classList.remove('report-open');
+      if (!fromPop && history.state && history.state.rv) { try { history.back(); } catch (e) {} }
+      $('btnYear').focus();
+    }
+    window.addEventListener('popstate', () => { if (!$('reportView').hidden) closeYearReport(true); });
+    function rvSetYear(y) {
+      rv.year = y;
+      $('rvStart').value = rvYmd(y, 1, 1); $('rvEnd').value = rvYmd(y, 12, 31);
+      rvLoad();
+    }
+    function rvSyncYearLabel(start, end) {
+      const full = start.endsWith('-01-01') && end.endsWith('-12-31') && start.slice(0, 4) === end.slice(0, 4);
+      $('rvYearLabel').textContent = full ? `${start.slice(0, 4)}년` : '기간 지정';
+      $('rvPrevY').disabled = rv.year <= RV_MIN_YEAR;
+      $('rvNextY').disabled = rv.year >= new Date().getFullYear() + 1;
+    }
+    function rvLoad() {
+      const start = $('rvStart').value, end = $('rvEnd').value;
+      if (!start || !end) { toast('시작일과 마지막 날을 모두 골라 주세요.'); return; }
+      if (start > end) { toast('시작일이 마지막 날보다 늦습니다. 날짜를 다시 골라 주세요.'); return; }
+      rv.year = Number(start.slice(0, 4));
+      rvSyncYearLabel(start, end);
+      rv.loading = true; rv.data = null; $('rvPrint').disabled = true;
+      $('rvOut').innerHTML = '<div class="sheet rv-status" role="status">장부에서 불러오는 중입니다…</div>';
+      const reqKey = start + '~' + end; rv.req = reqKey;
+      google.script.run
+        .withSuccessHandler(d => { if (rv.req !== reqKey) return; rv.loading = false; rv.data = d; rvRender(d); })
+        .withFailureHandler(err => {
+          if (rv.req !== reqKey) return; rv.loading = false;
+          $('rvOut').innerHTML = `<div class="sheet rv-status err" role="alert">불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.<br><small>${esc(err && err.message || '')}</small></div>`;
+        })
+        .getPeriodReport(start, end);
+    }
+    function rvAggregate(d) {
+      const months = [];
+      let [y, m] = d.start.split('-').map(Number); const [ey, em] = d.end.split('-').map(Number);
+      while (y < ey || (y === ey && m <= em)) { months.push({ key: `${y}-${String(m).padStart(2, '0')}`, y, m, inc: 0, exp: 0, cats: {}, specials: {}, expCats: {} }); m++; if (m > 12) { m = 1; y++; } }
+      const byKey = Object.fromEntries(months.map(x => [x.key, x]));
+      const year = { inc: 0, exp: 0, cash: 0, trf: 0, cats: {}, specials: {}, expCats: {} };
+      let opening = Number(d.carryIn) || 0; const openingRows = [];
+      const addCat = (obj, k, cash, trf) => { const o = obj[k] || (obj[k] = { cash: 0, trf: 0 }); o.cash += cash; o.trf += trf; };
+      (d.inc || []).forEach(r => {
+        const [date, name, ...rest] = r; const vals = rest.slice(0, 7); const isT = !!rest[7]; const total = Number(rest[8]) || 0;
+        const sp = splitName(name);
+        if (/^이월금/.test((sp.person || name).trim())) { opening += total; openingRows.push({ date, total }); return; }
+        const mo = byKey[date.slice(0, 7)]; if (!mo) return;
+        const keys = ['tithe', 'thanks', 'mission', 'building', 'weekly', 'special', 'thousand'];
+        let known = 0;
+        keys.forEach((k, i) => {
+          const a = Number(vals[i]) || 0; if (!a) return; known += a;
+          const cash = isT ? 0 : a, trf = isT ? a : 0;
+          addCat(mo.cats, k, cash, trf); addCat(year.cats, k, cash, trf);
+          if (k === 'special') { const nm = sp.special || '이름 없음'; addCat(mo.specials, nm, cash, trf); addCat(year.specials, nm, cash, trf); }
+        });
+        const other = total - known;
+        if (other > 0) { const cash = isT ? 0 : other, trf = isT ? other : 0; addCat(mo.cats, 'other', cash, trf); addCat(year.cats, 'other', cash, trf); }
+        mo.inc += total; year.inc += total; if (isT) year.trf += total; else year.cash += total;
+      });
+      (d.exp || []).forEach(([date, cat, amt]) => {
+        const mo = byKey[date.slice(0, 7)]; if (!mo) return;
+        const k = String(cat || '').trim() || '항목 없음'; const a = Number(amt) || 0;
+        const e1 = mo.expCats[k] || (mo.expCats[k] = { amt: 0, n: 0 }); e1.amt += a; e1.n++;
+        const e2 = year.expCats[k] || (year.expCats[k] = { amt: 0, n: 0 }); e2.amt += a; e2.n++;
+        mo.exp += a; year.exp += a;
+      });
+      return { months, year, opening, openingRows };
+    }
+    const RV_CAT_ORDER = ['tithe', 'thanks', 'mission', 'building', 'thousand', 'weekly', 'special', 'other'];
+    const rvCatLabel = k => k === 'other' ? '기타(분류 없음)' : CAT_LABEL[k];
+    function rvIncomeRows(cats, specials, total, withRatio, withSplit = true) {
+      let h = '';
+      RV_CAT_ORDER.forEach(k => {
+        const c = cats[k]; if (!c || !(c.cash + c.trf)) return;
+        const sum = c.cash + c.trf;
+        h += `<tr><td>${esc(rvCatLabel(k))}</td>${withSplit ? `<td class="hide-sm">${won(c.cash)}</td><td class="hide-sm">${won(c.trf)}</td>` : ''}<td class="in">${won(sum)}</td>${withRatio ? `<td class="muted hide-sm">${total ? (sum / total * 100).toFixed(1) : '0.0'}%</td>` : ''}</tr>`;
+        if (k === 'special') {
+          Object.entries(specials).sort((a, b) => (b[1].cash + b[1].trf) - (a[1].cash + a[1].trf)).forEach(([nm, s]) => {
+            h += `<tr class="sub"><td>${esc(nm)}</td>${withSplit ? `<td class="hide-sm">${won(s.cash)}</td><td class="hide-sm">${won(s.trf)}</td>` : ''}<td>${won(s.cash + s.trf)}</td>${withRatio ? '<td class="hide-sm"></td>' : ''}</tr>`;
+          });
+        }
+      });
+      return h;
+    }
+    function rvExpenseRows(expCats, total, withRatio) {
+      return Object.entries(expCats).sort((a, b) => b[1].amt - a[1].amt).map(([k, e]) =>
+        `<tr><td>${esc(k)}</td><td class="muted">${e.n}건</td><td class="out">${won(e.amt)}</td>${withRatio ? `<td class="muted hide-sm">${total ? (e.amt / total * 100).toFixed(1) : '0.0'}%</td>` : ''}</tr>`).join('');
+    }
+    function rvExpenseArr(expCats) {
+      return Object.entries(expCats).sort((a, b) => b[1].amt - a[1].amt).map(([k, e]) => `<tr><td>${esc(k)}</td><td class="muted">${e.n}건</td><td class="out">${won(e.amt)}</td></tr>`);
+    }
+    // 인쇄용: 줄이 많은 표를 여러 칸으로 나란히 (화면에서는 숨김)
+    function rvSplit(rows, cols, head) {
+      if (!rows.length) return '';
+      const per = Math.ceil(rows.length / cols), parts = [];
+      for (let i = 0; i < rows.length; i += per) parts.push(rows.slice(i, i + per));
+      return `<div class="print-rv rv-cols" style="--cols:${cols}">${parts.map(p => `<table class="rv-table">${head ? `<thead>${head}</thead>` : ''}<tbody>${p.join('')}</tbody></table>`).join('')}</div>`;
+    }
+    function rvRender(d) {
+      const A = rvAggregate(d), Y = A.year;
+      const multiYear = d.start.slice(0, 4) !== d.end.slice(0, 4);
+      const mLabel = mo => multiYear ? `${String(mo.y).slice(2)}년 ${mo.m}월` : `${mo.m}월`;
+      const diff = Y.inc - Y.exp, closing = A.opening + diff;
+      const full = d.start.endsWith('-01-01') && d.end.endsWith('-12-31') && d.start.slice(0, 4) === d.end.slice(0, 4);
+      const title = full ? `${d.start.slice(0, 4)}년 연말결산 보고서` : '기간 재정 결산 보고서';
+      const period = `${rvDot(d.start)} ~ ${rvDot(d.end)}`;
+      const sign = v => (v < 0 ? '-' : '') + won(Math.abs(v));
+      let run = A.opening;
+      const monthRows = A.months.map(mo => {
+        run += mo.inc - mo.exp; const dd = mo.inc - mo.exp; const has = mo.inc || mo.exp;
+        return `<tr class="${has ? 'go' : ''}" ${has ? `data-month="${mo.key}" tabindex="0"` : ''}><td>${mLabel(mo)}</td><td class="in">${mo.inc ? won(mo.inc) : '<span class="muted">—</span>'}</td><td class="out">${mo.exp ? won(mo.exp) : '<span class="muted">—</span>'}</td><td class="hide-sm ${dd < 0 ? 'neg' : ''}">${has ? sign(dd) : ''}</td><td class="${run < 0 ? 'neg' : ''}">${sign(run)}</td></tr>`;
+      }).join('');
+      const openNote = A.openingRows.length ? `<p class="rv-note">전기 이월금에는 장부에 '이월금'으로 적힌 ${A.openingRows.map(o => `${shortDate(o.date)} ${won(o.total)}원`).join(', ')}이 포함되어 있습니다. (헌금 수입에서는 뺐습니다)</p>` : '';
+      const monthsDetail = A.months.filter(mo => mo.inc || mo.exp).map(mo => {
+        const incRows = rvIncomeRows(mo.cats, mo.specials, mo.inc, false, false);
+        const expRows = rvExpenseRows(mo.expCats, mo.exp, false);
+        return `<details class="sheet rv-month" id="rvm-${mo.key}">
+          <summary><span class="m">${multiYear ? `${mo.y}년 ` : ''}${mo.m}월</span><span class="v">수입 <b class="in" style="color:var(--navy)">${won(mo.inc)}</b></span><span class="v">지출 <b style="color:var(--red)">${won(mo.exp)}</b></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="rv-month-body">
+            <div><h4>수입 내역</h4>${incRows ? `<table class="rv-table"><tbody>${incRows}</tbody><tfoot><tr><td>합계</td><td class="in">${won(mo.inc)}</td></tr></tfoot></table>` : '<div class="rv-empty">수입 없음</div>'}</div>
+            <div><h4>지출 내역</h4>${expRows ? `<table class="rv-table screen-only"><tbody>${expRows}</tbody><tfoot><tr><td>합계</td><td></td><td class="out">${won(mo.exp)}</td></tr></tfoot></table>${rvSplit(rvExpenseArr(mo.expCats), 2)}<div class="print-rv rv-ptotal">지출 합계 <b>${won(mo.exp)}</b></div>` : '<div class="rv-empty">지출 없음</div>'}</div>
+          </div></details>`;
+      }).join('');
+      const nothing = !Y.inc && !Y.exp;
+      $('rvOut').innerHTML = `
+        <div class="rv-print-head">
+          <div><div class="t">엘벧엘교회 ${esc(title)}</div><div class="d">${esc(period)}</div></div>
+          <table class="sign-table"><tr><th>회계</th><th>재정부장</th><th>담임목사</th></tr><tr><td></td><td></td><td></td></tr></table>
+        </div>
+        <div class="sheet">
+          <h3 class="sheet-title rv-sum-title">${esc(title)} <small>${esc(period)}</small></h3>
+          <div class="rv-sum num">
+            <div><span>전기 이월금</span><b>${sign(A.opening)}</b></div>
+            <div class="is-in"><span>수입 합계</span><b>${won(Y.inc)}</b></div>
+            <div class="is-out"><span>지출 합계</span><b>${won(Y.exp)}</b></div>
+            <div><span>수입 − 지출</span><b class="${diff < 0 ? 'neg' : ''}" style="${diff < 0 ? 'color:var(--red)' : ''}">${sign(diff)}</b></div>
+            <div class="is-end"><span>차기 이월금 (잔액)</span><b>${sign(closing)}</b></div>
+          </div>
+          ${openNote}
+        </div>
+        ${nothing ? '<div class="sheet rv-status">이 기간에는 장부에 적힌 헌금·지출이 없습니다.</div>' : `
+        <div class="sheet">
+          <h3 class="sheet-title">월별 수입·지출 <small class="screen-only">달을 누르면 내역으로 갑니다</small></h3>
+          <table class="rv-table" id="rvMonthTable"><thead><tr><th>월</th><th>수입</th><th>지출</th><th class="hide-sm">수입−지출</th><th>잔액</th></tr></thead>
+            <tbody>${monthRows}</tbody>
+            <tfoot><tr><td>합계</td><td class="in">${won(Y.inc)}</td><td class="out">${won(Y.exp)}</td><td class="hide-sm ${diff < 0 ? 'neg' : ''}">${sign(diff)}</td><td>${sign(closing)}</td></tr></tfoot></table>
+        </div>
+        <div class="rv-two">
+          <div class="sheet">
+            <h3 class="sheet-title">헌금 종류별 합계</h3>
+            <table class="rv-table"><thead><tr><th>종류</th><th class="hide-sm">현금</th><th class="hide-sm">이체</th><th>합계</th><th class="hide-sm">비율</th></tr></thead>
+              <tbody>${rvIncomeRows(Y.cats, Y.specials, Y.inc, true)}</tbody>
+              <tfoot><tr><td>합계</td><td class="hide-sm">${won(Y.cash)}</td><td class="hide-sm">${won(Y.trf)}</td><td class="in">${won(Y.inc)}</td><td class="hide-sm"></td></tr></tfoot></table>
+          </div>
+          <div class="sheet">
+            <h3 class="sheet-title">지출 항목별 합계</h3>
+            ${Y.exp ? `${rvSplit(rvExpenseArr(Y.expCats), 3, '<tr><th>항목</th><th>건수</th><th>합계</th></tr>')}<div class="print-rv rv-ptotal">지출 합계 <b>${won(Y.exp)}</b> (${Object.values(Y.expCats).reduce((s, e) => s + e.n, 0)}건)</div><table class="rv-table screen-only"><thead><tr><th>항목</th><th>건수</th><th>합계</th><th class="hide-sm">비율</th></tr></thead>
+              <tbody>${rvExpenseRows(Y.expCats, Y.exp, true)}</tbody>
+              <tfoot><tr><td>합계</td><td class="muted">${Object.values(Y.expCats).reduce((s, e) => s + e.n, 0)}건</td><td class="out">${won(Y.exp)}</td><td class="hide-sm"></td></tr></tfoot></table>` : '<div class="rv-empty">지출 없음</div>'}
+          </div>
+        </div>
+        <h3 class="sheet-title rv-months-title" style="margin:8px 0 0;border:none;padding:0">월별 내역 <small class="screen-only"><button type="button" class="btn-ghost" id="rvOpenAll" style="height:38px;font-size:14px">모두 펼치기</button></small></h3>
+        <div class="rv-months">${monthsDetail}</div>`}`;
+      $('rvPrint').disabled = false;
+      const mt = $('rvMonthTable');
+      if (mt) {
+        const go = tr => { const el = $('rvm-' + tr.dataset.month); if (!el) return; el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+        mt.addEventListener('click', e => { const tr = e.target.closest('tr[data-month]'); if (tr) go(tr); });
+        mt.addEventListener('keydown', e => { const tr = e.target.closest('tr[data-month]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(tr); } });
+      }
+      const oa = $('rvOpenAll');
+      if (oa) oa.addEventListener('click', () => { const ds = [...document.querySelectorAll('.rv-month')]; const open = !ds.every(x => x.open); ds.forEach(x => x.open = open); oa.textContent = open ? '모두 접기' : '모두 펼치기'; });
+    }
+    function printYearReport() {
+      if (!rv.data) return;
+      const ds = [...document.querySelectorAll('.rv-month')]; const was = ds.map(x => x.open);
+      ds.forEach(x => x.open = true);
+      const restore = () => { ds.forEach((x, i) => x.open = was[i]); window.removeEventListener('afterprint', restore); };
+      window.addEventListener('afterprint', restore);
+      requestAnimationFrame(() => window.print());
+    }
+    function bindYearReport() {
+      $('btnYear').addEventListener('click', openYearReport);
+      $('rvBack').addEventListener('click', () => closeYearReport(false));
+      $('rvPrint').addEventListener('click', printYearReport);
+      $('rvPrevY').addEventListener('click', () => rvSetYear(rv.year - 1));
+      $('rvNextY').addEventListener('click', () => rvSetYear(rv.year + 1));
+      $('rvGo').addEventListener('click', rvLoad);
+      ['rvStart', 'rvEnd'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') rvLoad(); }));
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('reportView').hidden && !document.querySelector('dialog[open]')) closeYearReport(false); });
+    }
+
     // ── 출력: A4 2장 안에 맞추기 ──────────────────────
     const PAGE_CONTENT_MM = 297 - 24;           // A4 높이 - 위아래 여백(12mm×2)
     const MAX_PAGES = 2;
@@ -1725,7 +2098,7 @@
     }
     function cleanupPrint() { const b = document.body; b.classList.remove('printing', 'cols3'); b.style.zoom = ''; b.style.width = ''; }
     function printPages() { preparePrint(); requestAnimationFrame(() => { window.print(); }); }
-    window.addEventListener('beforeprint', () => { if (!document.body.classList.contains('printing')) preparePrint(); });
+    window.addEventListener('beforeprint', () => { if (document.body.classList.contains('report-open')) return; if (!document.body.classList.contains('printing')) preparePrint(); });
     window.addEventListener('afterprint', cleanupPrint);
   </script>
 </body>
