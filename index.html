@@ -349,6 +349,28 @@
     .link-btn { align-self: flex-start; background: none; border: none; padding: 8px 0; min-height: 40px; color: var(--navy); font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     body.report-open .toast, body.don-open .toast, body.item-open .toast { z-index: 1700; top: 72px; }
 
+    .exp-chips button.etc { border-style: dashed; }
+    .exp-chips button.etc[aria-pressed="true"] { border-style: solid; }
+    #expEtcWrap { margin-top: 4px; padding: 12px; border-radius: 8px; background: var(--sheet-sub); border: 1px solid var(--rule); }
+    #expEtcWrap[hidden] { display: none; }
+    .don-lock { border: 2px solid var(--gold-line); }
+    .don-lock[hidden] { display: none; }
+    .don-lock p { margin: 0; font-size: 15px; color: var(--ink-2); line-height: 1.6; }
+    .don-lock .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+    .don-lock .row .don-field { flex: 1 1 150px; }
+    .don-lock .err { color: var(--red); font-weight: 700; font-size: 14.5px; }
+    .don-amt { display: grid; gap: 8px; }
+    .don-amt label.opt { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); font-size: 16px; font-weight: 700; cursor: pointer; }
+    .don-amt label.opt:has(input:checked) { border: 2px solid var(--navy); background: var(--navy-soft); }
+    .don-amt input[type=radio] { width: 22px; height: 22px; accent-color: var(--navy); }
+    .don-amt .don-money { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+    .don-amt #donAmt { height: 48px; flex: 1; padding: 0 10px; border: 1px solid var(--rule-strong); border-radius: 8px; font: inherit; font-size: 17px; font-weight: 800; text-align: right; }
+    .don-amt #donAmt:disabled { background: var(--sheet-sub); color: var(--ink-3); }
+    .don-note { font-size: 14px; font-weight: 600; color: var(--navy); }
+    .don-note:empty { display: none; }
+    .don-save { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .don-save .btn-primary { height: 52px; padding: 0 22px; font-size: 17px; }
+    .don-saved-tag { font-size: 12.5px; font-weight: 700; color: var(--gold); margin-left: 6px; }
     /* ══ 지출 항목 정리 ══ */
     .report-view.ov-view { z-index: 1550; }
     .it-help { margin: 0; font-size: 15px; color: var(--ink-2); line-height: 1.6; }
@@ -794,7 +816,7 @@
     </div>
     <div class="rv-body">
       <div class="sheet" style="display:grid;gap:12px">
-        <p class="it-help">이름만 조금 다르게 적힌 같은 항목(예: '목사님 사례비'와 '목사님사례비')을 <b>하나로 합칩니다.</b><br>
+        <p class="it-help">이름만 조금 다르게 적힌 같은 항목(예: '목사님 사례비'와 '목사님사례비')을 <b>하나로 합칩니다.</b> 가끔 쓰는 항목은 '기타'와 함께 체크해서 합치면 기타로 들어갑니다.<br>
         합칠 항목에 모두 체크하고 아래 <b>'하나로 합치기'</b>를 누르세요. 누르는 즉시 저장됩니다.<br>
         <small>장부에 이미 적힌 글자는 그대로 두고, 연말결산과 지출 입력에서 한 항목으로 모아 보여줍니다.</small></p>
         <input type="text" class="it-search" id="itSearch" lang="ko" autocapitalize="off" spellcheck="false" placeholder="항목 찾기 (예: 선교, 전기)" aria-label="항목 찾기">
@@ -818,6 +840,17 @@
     </div>
     <div class="rv-body">
       <div class="don-form" style="display:grid;gap:16px">
+        <div class="sheet don-step don-lock" id="donLock" hidden>
+          <h3 class="sheet-title" style="margin-bottom:4px" id="donLockTitle">기부자 정보 비밀번호</h3>
+          <p id="donLockText"></p>
+          <div class="row">
+            <label class="don-field"><span>비밀번호 (숫자)</span><input type="password" id="donPin1" inputmode="numeric" autocomplete="off" maxlength="8"></label>
+            <label class="don-field" id="donPin2Wrap"><span>한 번 더</span><input type="password" id="donPin2" inputmode="numeric" autocomplete="off" maxlength="8"></label>
+            <button type="button" class="btn-primary" id="donPinGo" style="height:48px">확인</button>
+            <button type="button" class="btn-ghost" id="donPinLater" style="height:48px">나중에</button>
+          </div>
+          <div class="err" id="donPinErr" role="alert"></div>
+        </div>
         <div class="sheet don-step">
           <h3 class="sheet-title" style="margin-bottom:4px">1. 기간</h3>
           <div class="rv-year" role="group" aria-label="연도 선택">
@@ -840,10 +873,19 @@
           <h3 class="sheet-title" style="margin-bottom:4px">3. 세부 내용</h3>
           <div class="don-picked" id="donPicked"></div>
           <div class="don-grid">
-            <label class="don-field"><span>주민등록번호</span><input type="text" id="donRrn" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000000-0000000"><small>영수증에만 쓰고 어디에도 저장하지 않습니다.</small></label>
+            <label class="don-field"><span>주민등록번호</span><input type="text" id="donRrn" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000000-0000000"><small>'저장'을 누르면 비밀번호로 잠긴 교회 장부에 보관됩니다.</small></label>
             <label class="don-field"><span>일련번호</span><input type="text" id="donSerial" autocomplete="off"><small>자동으로 매깁니다. 바꿔도 됩니다.</small></label>
           </div>
+          <div class="don-note" id="donLoaded" role="status"></div>
           <label class="don-field"><span>주소</span><input type="text" id="donAddr" autocomplete="off" placeholder="예: 서울시 노원구 공릉로 ○○길 ○○"></label>
+          <div class="don-field"><span>기부금액</span>
+            <div class="don-amt" role="radiogroup" aria-label="기부금액">
+              <label class="opt"><input type="radio" name="donAmtMode" value="ledger" checked> <span id="donLedgerLbl">장부 합계 그대로</span></label>
+              <label class="opt"><input type="radio" name="donAmtMode" value="custom"> 금액 고치기</label>
+              <div class="don-money"><input id="donAmt" inputmode="numeric" disabled aria-label="고친 기부금액"><span>원</span></div>
+              <div class="don-note" id="donAmtNote"></div>
+            </div>
+          </div>
           <div class="don-grid">
             <label class="don-field"><span>발급일</span><input type="date" id="donDate"></label>
             <label class="don-field"><span>내용</span><input type="text" id="donWhat" value="헌금" autocomplete="off"></label>
@@ -858,6 +900,10 @@
               <label class="don-field"><span>기부금 수령인 (목사 이름)</span><input type="text" data-cfg="pastor"></label>
             </div>
           </details>
+          <div class="don-save">
+            <button type="button" class="btn-primary" id="donSave">이 성도 정보 저장</button>
+            <span class="don-note" id="donSaveState" role="status"></span>
+          </div>
         </div>
       </div>
       <div class="sheet don-step" id="donPreviewWrap" hidden>
@@ -955,6 +1001,10 @@
               <datalist id="expCategoryList"></datalist>
               <div class="exp-hint" id="expCatHint" aria-live="polite"></div>
               <div class="exp-chips" id="expChips" role="group" aria-label="지출 항목 고르기"></div>
+              <div id="expEtcWrap" hidden>
+                <label for="expEtc">기타 내용 <span class="lbl-hint">무엇에 썼는지 적어 주세요</span></label>
+                <input class="inp" type="text" id="expEtc" lang="ko" autocapitalize="off" spellcheck="false" placeholder="예: 화장지, 건전지">
+              </div>
               <button type="button" class="link-btn" id="btnExpItems">같은 항목 합치기 (항목 정리)</button>
             </div>
             <div class="field">
@@ -1274,7 +1324,7 @@
       document.querySelectorAll('input.money').forEach(el => el.addEventListener('input', () => { formatMoneyInput(el); updateFormTotal(); }));
       $('btnAddSpecial').addEventListener('click', () => addSpecialRow('', 0, 0, true));
       // 글자를 쓰는 모든 입력칸(헌금명·지출 항목): 영어 자판으로 쳐도 한글로
-      const KO_FIELDS = '#envSpecialName, #expCategory, .sp-name, #itSearch, #donSearch';
+      const KO_FIELDS = '#envSpecialName, #expCategory, .sp-name, #itSearch, #donSearch, #expEtc';
       document.addEventListener('input', e => { if (e.target.matches && e.target.matches(KO_FIELDS) && !e.isComposing) koreanize(e.target); });
       document.addEventListener('compositionend', e => { const t = e.target; if (t.matches && t.matches(KO_FIELDS)) setTimeout(() => koreanize(t), 0); });
       document.addEventListener('focusout', e => { if (e.target.matches && e.target.matches(KO_FIELDS)) koreanize(e.target); });
@@ -1466,7 +1516,7 @@
     }
     function formDirty(type) {
       if (type === 'income') return ['envName', 'envWeeklyCount', 'envSpecialName', ...CAT_KEYS.map(k => 'amt_' + k), ...CAT_KEYS.map(k => 'trf_' + k)].some(id => $(id).value.trim()) || extraSpecials().some(x => x.name || x.cash || x.trf);
-      return ['expCategory', 'expAmount'].some(id => $(id).value.trim());
+      return ['expCategory', 'expAmount', 'expEtc'].some(id => $(id).value.trim());
     }
     async function confirmLeaveForm(type) {
       if (!formDirty(type)) return true;
@@ -1826,7 +1876,7 @@
       if (editMode) resetForm(editMode.type, true);
       editMode = { type: 'expense', ref: row.ref, row, origin };
       clearErrors('expense'); setSeg('expense');
-      $('expCategory').value = row.category; $('expAmount').value = won(row.amount); renderExpChips();
+      setExpCategoryValue(row.category); $('expAmount').value = won(row.amount);
       $('expEditText').textContent = `수정 중: ${row.category}`;
       $('expEditBanner').classList.add('show');
       $('expenseForm').classList.add('editing');
@@ -1846,7 +1896,7 @@
         $('btnSaveInc').textContent = '목록에 추가';
         if (!silent) $('envName').focus({ preventScroll: true });
       } else {
-        ['expCategory', 'expAmount'].forEach(id => $(id).value = '');
+        ['expCategory', 'expAmount', 'expEtc'].forEach(id => $(id).value = '');
         $('expEditBanner').classList.remove('show'); $('expenseForm').classList.remove('editing');
         $('btnSaveExp').textContent = '목록에 추가';
         if (!silent) $('expCategory').focus({ preventScroll: true });
@@ -1952,14 +2002,22 @@
       let category = $('expCategory').value.trim(); const amount = moneyOf('expAmount');
       if (!category) return fieldError('expense', '지출 항목을 입력해주세요. (예: 식대, 주보 인쇄)', 'expCategory');
       if (amount <= 0) return fieldError('expense', '지출 금액을 입력해주세요.', 'expAmount');
-      if (!expAlias.has(expKey(category))) {
-        const r = await ask({ title: '처음 쓰는 지출 항목입니다', tone: 'warn',
-          html: `<b>${esc(category.replace(/\s+/g, ' '))}</b> 을(를) 새 항목으로 등록할까요?<br>이미 있는 항목과 같은 것이면 '돌아가서 고르기'를 누르고 아래 목록에서 고르세요.`,
-          actions: [{ label: '새 항목으로 등록', value: true, kind: 'primary' }, { label: '돌아가서 고르기', value: false, kind: 'secondary' }] });
+      if (canonExp(category) !== ETC && !expAlias.has(expKey(category))) {
+        const r = await ask({ title: '목록에 없는 지출 항목입니다', tone: 'warn',
+          html: `<b>${esc(category.replace(/\s+/g, ' '))}</b><br>가끔 쓰는 것이면 <b>기타</b>로 넣으세요. (연말결산에서 기타 아래에 내용이 나옵니다)<br>앞으로 자주 쓸 항목이면 새 항목으로 등록하세요.`,
+          actions: [{ label: '기타로 넣기', value: 'etc', kind: 'primary' }, { label: '새 항목으로 등록', value: 'new', kind: 'secondary' }, { label: '돌아가서 고르기', value: false, kind: 'secondary' }] });
         if (!r) { $('expCategory').focus(); renderExpChips(); return; }
-        expItems.push({ name: category.replace(/\s+/g, ' '), aliases: [] }); rebuildExpAlias(); saveExpItems(); renderExpChips();
+        if (r === 'etc') { $('expEtc').value = category.replace(/\s+/g, ' '); category = ETC; }
+        else { expItems.splice(Math.max(0, expItems.findIndex(x => x.name === ETC)), 0, { name: category.replace(/\s+/g, ' '), aliases: [] }); rebuildExpAlias(); saveExpItems(); }
+        renderExpChips();
       }
-      category = canonExp(category); $('expCategory').value = category;
+      if (canonExp(category) === ETC) {
+        koreanize($('expEtc'));
+        const detail = $('expEtc').value.trim().replace(/\s+/g, ' ') || (ETC_RE.test(category) ? etcDetail(category) : category.replace(/\s+/g, ' '));
+        if (!detail || detail === ETC) { $('expCategory').value = ETC; renderExpChips(); return fieldError('expense', "기타 내용을 적어 주세요. (예: 화장지, 건전지)", 'expEtc'); }
+        category = `${ETC} (${detail})`;
+      } else category = canonExp(category);
+      $('expCategory').value = canonExp(category) === ETC ? ETC : category;
       if (amount >= LARGE_AMOUNT) {
         const ok = await ask({ title: '큰 금액이 맞는지 확인해주세요', tone: 'warn',
           html: `${esc(category)} <b>${won(amount)}원</b><br>0이 하나 더 들어가지 않았나요?`,
@@ -2159,6 +2217,7 @@
         const k = canonExp(cat) || '항목 없음'; const a = Number(amt) || 0;
         const e1 = mo.expCats[k] || (mo.expCats[k] = { amt: 0, n: 0 }); e1.amt += a; e1.n++;
         const e2 = year.expCats[k] || (year.expCats[k] = { amt: 0, n: 0 }); e2.amt += a; e2.n++;
+        if (k === ETC) { const dt = etcDetail(cat) || '(내용 없음)'; [e1, e2].forEach(e => { const s = (e.sub = e.sub || {}); const o = s[dt] || (s[dt] = { amt: 0, n: 0 }); o.amt += a; o.n++; }); }
         mo.exp += a; year.exp += a;
       });
       return { months, year, opening, openingRows };
@@ -2179,12 +2238,15 @@
       });
       return h;
     }
+    const expSort = (a, b) => (a[0] === ETC) - (b[0] === ETC) || b[1].amt - a[1].amt;   // 기타는 맨 아래
+    const etcSubRows = (e, withRatio) => e.sub ? Object.entries(e.sub).sort((a, b) => b[1].amt - a[1].amt).map(([d, s]) =>
+      `<tr class="sub"><td>${esc(d)}</td><td class="muted">${s.n > 1 ? s.n + '건' : ''}</td><td>${won(s.amt)}</td>${withRatio ? '<td class="hide-sm"></td>' : ''}</tr>`) : [];
     function rvExpenseRows(expCats, total, withRatio) {
-      return Object.entries(expCats).sort((a, b) => b[1].amt - a[1].amt).map(([k, e]) =>
-        `<tr><td>${esc(k)}</td><td class="muted">${e.n}건</td><td class="out">${won(e.amt)}</td>${withRatio ? `<td class="muted hide-sm">${total ? (e.amt / total * 100).toFixed(1) : '0.0'}%</td>` : ''}</tr>`).join('');
+      return Object.entries(expCats).sort(expSort).map(([k, e]) =>
+        `<tr><td>${esc(k)}</td><td class="muted">${e.n}건</td><td class="out">${won(e.amt)}</td>${withRatio ? `<td class="muted hide-sm">${total ? (e.amt / total * 100).toFixed(1) : '0.0'}%</td>` : ''}</tr>` + etcSubRows(e, withRatio).join('')).join('');
     }
     function rvExpenseArr(expCats) {
-      return Object.entries(expCats).sort((a, b) => b[1].amt - a[1].amt).map(([k, e]) => `<tr><td>${esc(k)}</td><td class="muted">${e.n}건</td><td class="out">${won(e.amt)}</td></tr>`);
+      return Object.entries(expCats).sort(expSort).flatMap(([k, e]) => [`<tr><td>${esc(k)}</td><td class="muted">${e.n}건</td><td class="out">${won(e.amt)}</td></tr>`, ...etcSubRows(e, false)]);
     }
     // 인쇄용: 줄이 많은 표를 여러 칸으로 나란히 (화면에서는 숨김)
     function rvSplit(rows, cols, head) {
@@ -2308,7 +2370,16 @@
       expItems.forEach(it => expAlias.set(expKey(it.name), it.name));
       expItems.forEach(it => it.aliases.forEach(a => { if (!expAlias.has(expKey(a))) expAlias.set(expKey(a), it.name); }));
     }
-    function canonExp(s) { const t = String(s || '').trim().replace(/\s+/g, ' '); return expAlias.get(expKey(t)) || t; }
+    const ETC = '기타';
+    const ETC_RE = /^기타\s*(?:[(:\-·]\s*(.*?)\)?)?\s*$/;
+    function canonExp(s) { const t = String(s || '').trim().replace(/\s+/g, ' '); if (ETC_RE.test(t)) return ETC; return expAlias.get(expKey(t)) || t; }
+    // 기타로 모인 지출의 실제 내용 ('기타 (화장지)' → 화장지, 예전에 따로 적힌 '화장지' → 화장지)
+    function etcDetail(s) { const t = String(s || '').trim().replace(/\s+/g, ' '); const m = t.match(ETC_RE); return m ? (m[1] || '').trim() : t; }
+    function setExpCategoryValue(v) {
+      if (canonExp(v) === ETC) { $('expCategory').value = ETC; $('expEtc').value = etcDetail(v); }
+      else { $('expCategory').value = v; $('expEtc').value = ''; }
+      renderExpChips();
+    }
     const expItemRows = () => expItems.flatMap(it => [[it.name, ''], ...it.aliases.map(a => [it.name, a])]);
     function saveExpItems(done) {
       try { localStorage.setItem(EXP_CACHE, JSON.stringify(expItemRows())); } catch (e) {}
@@ -2335,18 +2406,21 @@
       const box = $('expChips'); if (!box) return;
       const q = $('expCategory').value.trim();
       const cur = q ? canonExp(q) : '';
-      let list = q ? expItems.filter(it => expMatches(it, q)) : expItems;
-      const LIMIT = q ? 30 : 12;
+      let list = (q ? expItems.filter(it => expMatches(it, q)) : expItems).filter(it => it.name !== ETC);
+      const LIMIT = q ? 30 : 24;
       const more = !expShowAll && list.length > LIMIT;
       if (more) list = list.slice(0, LIMIT);
       box.innerHTML = list.map(it => `<button type="button" data-item="${esc(it.name)}" aria-pressed="${it.name === cur}">${esc(it.name)}</button>`).join('')
-        + (more ? `<button type="button" class="more" data-more="1">항목 모두 보기 ▾</button>` : (expShowAll && !q && expItems.length > 12 ? `<button type="button" class="more" data-less="1">접기 ▴</button>` : ''));
+        + (more ? `<button type="button" class="more" data-more="1">항목 모두 보기 ▾</button>` : (expShowAll && !q && expItems.length > 24 ? `<button type="button" class="more" data-less="1">접기 ▴</button>` : ''))
+        + `<button type="button" class="etc" data-item="${ETC}" aria-pressed="${cur === ETC}">기타 (직접 적기)</button>`;
+      $('expEtcWrap').hidden = cur !== ETC;
       const hint = $('expCatHint'); hint.className = 'exp-hint';
       if (!q) hint.textContent = '';
+      else if (cur === ETC) { hint.textContent = q.replace(/\s+/g, '') === ETC ? '' : `‘${q}’는 기타로 넣습니다. 아래 '기타 내용'을 확인하세요.`; hint.classList.add('is-alias'); }
       else if (expAlias.has(expKey(q))) {
         if (cur !== q.replace(/\s+/g, ' ')) { hint.textContent = `‘${q}’는 ‘${cur}’ 항목으로 저장됩니다.`; hint.classList.add('is-alias'); }
         else hint.textContent = '✓ 등록된 항목입니다.';
-      } else if (!list.length) { hint.textContent = '처음 쓰는 항목입니다. 추가할 때 새 항목으로 등록할지 묻습니다.'; hint.classList.add('is-new'); }
+      } else if (!list.length) { hint.textContent = "목록에 없는 항목입니다. 아래 '기타 (직접 적기)'를 누르고 내용을 적으세요."; hint.classList.add('is-new'); }
       else { hint.textContent = '아래에서 맞는 항목을 누르세요.'; }
     }
     function bindExpChips() {
@@ -2354,10 +2428,21 @@
         const b = e.target.closest('button'); if (!b) return;
         if (b.dataset.more) { expShowAll = true; renderExpChips(); return; }
         if (b.dataset.less) { expShowAll = false; renderExpChips(); return; }
-        $('expCategory').value = b.dataset.item; renderExpChips();
+        if (b.dataset.item === ETC) {
+          const typed = $('expCategory').value.trim();
+          const keep = typed && canonExp(typed) !== ETC && !expItems.some(it => it.name === canonExp(typed)) ? typed : etcDetail($('expEtc').value);
+          $('expCategory').value = ETC; $('expEtc').value = keep; renderExpChips();
+          $('expEtc').focus(); return;
+        }
+        $('expCategory').value = b.dataset.item; $('expEtc').value = ''; renderExpChips();
         $('expAmount').focus();
       });
-      $('expCategory').addEventListener('input', () => setTimeout(renderExpChips, 0));
+      $('expCategory').addEventListener('input', () => setTimeout(() => {
+        // 기타로 모인 예전 이름(예: 화장지,건전지)을 쳤으면 내용칸으로 옮겨 줌
+        const v = $('expCategory').value.trim();
+        if (v && canonExp(v) === ETC && !ETC_RE.test(v)) { $('expEtc').value = v; }
+        renderExpChips();
+      }, 0));
       $('expCategory').addEventListener('compositionend', () => setTimeout(renderExpChips, 0));
       $('btnExpItems').addEventListener('click', () => openItemView('btnExpItems'));
     }
@@ -2395,8 +2480,9 @@
         return `<div class="it-row${chk ? ' is-checked' : ''}">
           <label><input type="checkbox" data-name="${esc(x.name)}" ${chk ? 'checked' : ''}><span class="it-name">${esc(x.name)}</span>
             ${u ? `<span class="it-meta num">${u.n ? `${u.n}건 · ${won(u.amt)}원` : '아직 쓴 적 없음'}</span>` : ''}
-            ${x.aliases.length ? `<span class="it-alias">같은 항목: ${x.aliases.map(esc).join(' · ')}</span>` : ''}</label>
-          ${x.aliases.length ? `<button type="button" class="btn-ghost" data-split="${esc(x.name)}">나누기</button>` : '<span></span>'}
+            ${x.name === ETC ? `<span class="it-alias">가끔 쓰는 지출이 모이는 곳${x.aliases.length ? ` · ${x.aliases.slice(0, 8).map(esc).join(' · ')}${x.aliases.length > 8 ? ` 외 ${x.aliases.length - 8}개` : ''}` : ''}</span>`
+              : x.aliases.length ? `<span class="it-alias">같은 항목: ${x.aliases.map(esc).join(' · ')}</span>` : ''}</label>
+          ${x.aliases.length && x.name !== ETC ? `<button type="button" class="btn-ghost" data-split="${esc(x.name)}">나누기</button>` : '<span></span>'}
         </div>`;
       }).join('') : '<div class="rv-empty">찾는 항목이 없습니다.</div>';
       const n = it.checked.size;
@@ -2445,11 +2531,107 @@
     function donSerials() { try { return JSON.parse(localStorage.getItem(DON_SERIAL_KEY) || '{}'); } catch (e) { return {}; } }
     const spaced = s => Array.from(String(s || '').replace(/\s+/g, '')).join(' ');
     function todayYmd() { const d = new Date(); return rvYmd(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
+
+    // ── 기부자 정보 보관 (비밀번호) ──
+    const DON_PIN_KEY = 'elbethel-don-pin';
+    don.store = null; don.lock = ''; don.dirty = false;
+    const donPin = () => { try { return localStorage.getItem(DON_PIN_KEY) || ''; } catch (e) { return ''; } };
+    function donLoadStore(pin, after) {
+      google.script.run.withSuccessHandler(r => {
+        if (r && r.needPin) { don.lock = r.needPin; don.store = null; if (r.needPin !== 'setup') { try { localStorage.removeItem(DON_PIN_KEY); } catch (e) {} } if (r.needPin !== 'setup' || don.pendingSave) showDonLock(); after && after(false); return; }
+        if (pin) { try { localStorage.setItem(DON_PIN_KEY, pin); } catch (e) {} }
+        don.lock = 'ok'; don.store = { donors: new Map(), issued: [] };
+        (r.donors || []).forEach(d => { if (d[0]) don.store.donors.set(String(d[0]).trim(), { role: d[1], rrn: d[2], addr: d[3], saved: d[4] }); });
+        don.store.issued = (r.issued || []).map(i => ({ year: String(i[0]), serial: String(i[1]), name: String(i[2]).trim(), period: i[3], amount: Number(String(i[4]).replace(/[^\d]/g, '')) || 0, date: i[5] }));
+        $('donLock').hidden = true;
+        renderDonList(); if (don.pick && !don.dirty) donFillSaved(); else donSaveState(); after && after(true);
+      }).withFailureHandler(() => { toast('기부자 정보를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'); after && after(false); }).getDonorData(pin || donPin());
+    }
+    function showDonLock(msg) {
+      const setup = don.lock === 'setup';
+      $('donLock').hidden = false;
+      $('donLockTitle').textContent = setup ? '기부자 정보 비밀번호 정하기 (처음 한 번)' : '기부자 정보 비밀번호';
+      $('donLockText').innerHTML = setup
+        ? '주민등록번호를 지키려고 <b>숫자 비밀번호(4~8자리)</b>를 처음 한 번 정합니다. 이 비밀번호를 아는 사람만 저장된 기부자 정보를 보고 저장할 수 있습니다. <b>꼭 적어 두세요.</b>'
+        : don.lock === 'locked' ? '비밀번호를 여러 번 틀려서 10분 동안 막혔습니다. 잠시 뒤에 다시 해 주세요.'
+        : '저장해 둔 기부자 정보(주민등록번호·주소)를 불러오려면 비밀번호를 넣어 주세요. 이 기기에서는 한 번만 넣으면 됩니다.';
+      $('donPin2Wrap').hidden = !setup;
+      $('donPinGo').textContent = setup ? '비밀번호 정하기' : '열기';
+      $('donPinErr').textContent = msg || (don.lock === 'wrong' && donPin() === '' && $('donPin1').value ? '비밀번호가 맞지 않습니다.' : '');
+    }
+    function donPinSubmit() {
+      const p1 = digits($('donPin1').value), p2 = digits($('donPin2').value);
+      if (p1.length < 4) { $('donPinErr').textContent = '숫자 4자리 이상으로 넣어 주세요.'; $('donPin1').focus(); return; }
+      if (don.lock === 'setup') {
+        if (p1 !== p2) { $('donPinErr').textContent = '두 번 넣은 비밀번호가 다릅니다.'; $('donPin2').focus(); return; }
+        google.script.run.withSuccessHandler(() => { toast('비밀번호를 정했습니다. 꼭 적어 두세요.'); donLoadStore(p1, ok => { if (ok && don.pendingSave) { don.pendingSave = false; donSave(); } }); })
+          .withFailureHandler(err => { $('donPinErr').textContent = (err && err.message) || '정하지 못했습니다.'; }).setDonorPin(p1);
+      } else {
+        donLoadStore(p1, ok => {
+          if (!ok) { $('donPinErr').textContent = don.lock === 'locked' ? '10분 동안 막혔습니다.' : '비밀번호가 맞지 않습니다.'; return; }
+          $('donPin1').value = ''; if (don.pendingSave) { don.pendingSave = false; donSave(); }
+        });
+      }
+    }
+    function donIssued(name) { return don.store ? don.store.issued.find(i => i.year === String(don.year) && i.name === name) : null; }
+    function donNextSerial() {
+      const nums = (don.store ? don.store.issued : []).filter(i => i.year === String(don.year)).map(i => Number(String(i.serial).split('-').pop())).filter(Number.isFinite);
+      return `${don.year}-${Math.max(0, ...nums) + 1}`;
+    }
+    function donFillSaved() {
+      const p = don.pick; if (!p) return;
+      const info = don.store && don.store.donors.get(p.name);
+      const iss = donIssued(p.name);
+      $('donRrn').value = info ? info.rrn : ''; $('donAddr').value = info ? info.addr : '';
+      $('donLoaded').textContent = info ? `✓ 저장해 둔 정보를 불러왔습니다 (${info.saved || ''} 저장)` : (don.store ? '' : '');
+      $('donSerial').value = iss && iss.serial ? iss.serial : donNextSerial();
+      // 기부금액: 장부 합계 그대로 / 고치기
+      const custom = iss && iss.amount && iss.amount !== p.total;
+      document.querySelector(`input[name=donAmtMode][value=${custom ? 'custom' : 'ledger'}]`).checked = true;
+      $('donAmt').value = won(custom ? iss.amount : p.total); $('donAmt').disabled = !custom;
+      $('donAmtNote').textContent = custom ? `지난번 저장한 금액입니다. (장부 합계 ${won(p.total)}원)` : '';
+      don.dirty = false; donSaveState();
+      renderDonPaper();
+    }
+    function donAmount() {
+      if (!don.pick) return 0;
+      return document.querySelector('input[name=donAmtMode]:checked').value === 'custom' ? (Number(digits($('donAmt').value)) || 0) : don.pick.total;
+    }
+    function donSaveState() {
+      const s = $('donSaveState');
+      if (!don.pick) { s.textContent = ''; return; }
+      const info = don.store && don.store.donors.get(don.pick.name);
+      s.textContent = don.dirty ? '바뀐 내용이 있습니다 · 아직 저장 전' : info ? '저장되어 있습니다' : '';
+    }
+    function donSave(then) {
+      if (!don.pick) return;
+      if (don.lock !== 'ok') { don.pendingSave = true; showDonLock(); $('donLock').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('donPin1').focus({ preventScroll: true }), 350); return; }
+      const p = don.pick;
+      const donor = { name: p.name, role: p.role, rrn: $('donRrn').value.trim(), addr: $('donAddr').value.trim() };
+      const issue = { year: don.year, serial: $('donSerial').value.trim(), name: p.name, period: `${don.year}년 ${don.from}월-${don.year}년 ${don.to}월`, amount: donAmount(), date: $('donDate').value };
+      $('donSave').disabled = true; $('donSaveState').textContent = '저장하는 중…';
+      google.script.run.withSuccessHandler(() => {
+        $('donSave').disabled = false;
+        const now = new Date(); const stamp = `${todayYmd()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        don.store.donors.set(p.name, { role: p.role, rrn: donor.rrn, addr: donor.addr, saved: stamp });
+        const i = don.store.issued.findIndex(x => x.year === String(don.year) && x.name === p.name);
+        const rec = { ...issue, year: String(don.year) }; if (i >= 0) don.store.issued[i] = rec; else don.store.issued.push(rec);
+        don.dirty = false; donSaveState(); renderDonList();
+        toast(`${p.name} ${p.role} 정보를 저장했습니다. 다음에도 불러옵니다.`);
+        then && then();
+      }).withFailureHandler(err => {
+        $('donSave').disabled = false; donSaveState();
+        const msg = (err && err.message) || '';
+        if (/비밀번호/.test(msg)) { don.lock = /막혔/.test(msg) ? 'locked' : 'wrong'; try { localStorage.removeItem(DON_PIN_KEY); } catch (e) {} showDonLock(msg); }
+        else toast('저장하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+      }).saveDonorData(donPin(), donor, issue);
+    }
     function openDonView() {
       if (!showOverlay('donView', 'don-open', 'btnDon')) return;
       const cfg = donCfg(); document.querySelectorAll('#donView [data-cfg]').forEach(i => { i.value = cfg[i.dataset.cfg] || ''; });
       if (!$('donDate').value) $('donDate').value = todayYmd();
       if (!don.data) donLoad(); else { renderDonList(); renderDonPaper(); }
+      if (!don.store && don.lock !== 'setup') donLoadStore();
     }
     function donFillMonths() {
       const opt = (sel, v) => Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${i + 1 === v ? 'selected' : ''}>${i + 1}월</option>`).join('');
@@ -2490,17 +2672,12 @@
       const q = $('donSearch').value.trim().replace(/\s+/g, '');
       const list = don.donors.filter(x => !q || x.name.includes(q) || (isChoOnly(q) && choOf(x.name).includes(q)));
       $('donCount').textContent = don.donors.length ? `헌금한 성도 ${don.donors.length}명` : '';
-      $('donList').innerHTML = list.length ? list.map(x => `<button type="button" data-name="${esc(x.name)}" aria-pressed="${!!(don.pick && don.pick.name === x.name)}"><span class="nm">${esc(x.name)}<small>${esc(x.role)}</small></span><span class="amt">${won(x.total)}원</span></button>`).join('')
+      $('donList').innerHTML = list.length ? list.map(x => `<button type="button" data-name="${esc(x.name)}" aria-pressed="${!!(don.pick && don.pick.name === x.name)}"><span class="nm">${esc(x.name)}<small>${esc(x.role)}</small>${don.store && don.store.donors.has(x.name) ? '<span class="don-saved-tag">저장됨</span>' : ''}</span><span class="amt">${won(x.total)}원</span></button>`).join('')
         : `<div class="rv-empty" style="padding:12px">${don.donors.length ? '찾는 이름이 없습니다.' : '이 기간에는 헌금한 성도가 없습니다.'}</div>`;
     }
     function donPickPerson(name) {
       don.pick = don.donors.find(x => x.name === name) || null;
-      const ser = donSerials()[don.year] || {};
-      if (don.pick) {
-        const n = ser[don.pick.name] || (Math.max(0, ...Object.values(ser).map(Number).filter(Number.isFinite)) + 1);
-        $('donSerial').value = `${don.year}-${n}`;
-        $('donRrn').value = ''; $('donAddr').value = '';
-      }
+      if (don.pick) donFillSaved();
       renderDonList(); renderDonPaper();
       if (don.pick) { $('donDetail').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('donRrn').focus({ preventScroll: true }), 350); }
     }
@@ -2513,6 +2690,7 @@
       $('donDetail').hidden = !p; $('donPreviewWrap').hidden = !p; $('donPrint').disabled = !p;
       if (!p) return;
       $('donPicked').innerHTML = `<span>${esc(p.name)} ${esc(p.role)}</span><span>${don.year}년 ${don.from}월~${don.to}월 헌금 <b>${won(p.total)}원</b></span>`;
+      $('donLedgerLbl').textContent = `장부 합계 그대로 (${won(p.total)}원)`;
       const cfg = {}; document.querySelectorAll('#donView [data-cfg]').forEach(i => { cfg[i.dataset.cfg] = i.value.trim(); });
       const [dy, dm, dd] = ($('donDate').value || todayYmd()).split('-').map(Number);
       const what = $('donWhat').value.trim() || '헌금';
@@ -2536,7 +2714,7 @@
         <div class="dp-sec">❹ 기부내용</div>
         <table class="dp-t dp-content"><colgroup><col style="width:19%"><col style="width:12%"><col style="width:13%"><col style="width:20%"><col style="width:13%"><col style="width:23%"></colgroup>
           <tr><th>유 형</th><th>코 드</th><th>구 분</th><th>년 월</th><th>내 용</th><th>금 액</th></tr>
-          <tr><td>종교단체기부금</td><td>41</td><td>금 전</td><td style="line-height:1.2;font-size:8.5pt">${don.year}년 ${don.from}월-<br>${don.year}년 ${don.to}월</td><td>${esc(what)}</td><td class="amt">${won(p.total)}원정</td></tr>
+          <tr><td>종교단체기부금</td><td>41</td><td>금 전</td><td style="line-height:1.2;font-size:8.5pt">${don.year}년 ${don.from}월-<br>${don.year}년 ${don.to}월</td><td>${esc(what)}</td><td class="amt">${won(donAmount())}원정</td></tr>
           ${empty.repeat(5)}</table>
         <p class="dp-stmt">「소득세법」 제34조, 「조세특례제한법」 제73조, 제76조 및 제88조의4에 따른 기부금을 위와 같이 기부하였음을 증명하여 주시기 바랍니다.</p>
         <div class="dp-date">${dy}년 &nbsp;${dm}월 &nbsp;${dd}일</div>
@@ -2574,11 +2752,15 @@
           actions: [{ label: '채우러 가기', value: false, kind: 'primary' }, { label: '그대로 출력', value: true, kind: 'secondary' }] });
         if (!r) { (!digits($('donRrn').value) ? $('donRrn') : $('donAddr')).focus(); return; }
       }
-      // 일련번호 기억 (같은 사람은 다음에도 같은 번호)
-      const m = $('donSerial').value.match(/^(\d{4})-(\d+)$/);
-      if (m) { const all = donSerials(); (all[m[1]] = all[m[1]] || {})[don.pick.name] = Number(m[2]); try { localStorage.setItem(DON_SERIAL_KEY, JSON.stringify(all)); } catch (e) {} }
-      renderDonPaper();
-      requestAnimationFrame(() => window.print());
+      if (donAmount() <= 0) { toast('기부금액이 0원입니다. 금액을 확인해 주세요.'); $('donAmt').focus(); return; }
+      const go = () => { renderDonPaper(); requestAnimationFrame(() => window.print()); };
+      if (don.dirty || !(don.store && don.store.donors.has(don.pick.name))) {
+        const r = await ask({ title: '이 성도 정보를 저장할까요?', html: '저장하면 다음 해에도 주민등록번호·주소·일련번호를 불러옵니다.',
+          actions: [{ label: '저장하고 출력', value: 'save', kind: 'primary' }, { label: '저장하지 않고 출력', value: 'print', kind: 'secondary' }, { label: '취소', value: false, kind: 'secondary' }] });
+        if (!r) return;
+        if (r === 'save') { if (don.lock !== 'ok') { donSave(); return; } donSave(go); return; }
+      }
+      go();
     }
     function bindDonView() {
       $('btnDon').addEventListener('click', openDonView);
@@ -2590,8 +2772,19 @@
       $('donToM').addEventListener('change', e => { don.to = Number(e.target.value); if (don.to < don.from) don.from = don.to; donLoad(); });
       $('donSearch').addEventListener('input', () => setTimeout(renderDonList, 0));
       $('donList').addEventListener('click', e => { const b = e.target.closest('button[data-name]'); if (b) donPickPerson(b.dataset.name); });
-      $('donRrn').addEventListener('input', e => { fmtRrn(e.target); renderDonPaper(); });
-      ['donAddr', 'donSerial', 'donDate', 'donWhat'].forEach(id => $(id).addEventListener('input', renderDonPaper));
+      $('donRrn').addEventListener('input', e => { fmtRrn(e.target); don.dirty = true; donSaveState(); renderDonPaper(); });
+      ['donAddr', 'donSerial', 'donDate', 'donWhat'].forEach(id => $(id).addEventListener('input', () => { if (id !== 'donWhat') { don.dirty = true; donSaveState(); } renderDonPaper(); }));
+      document.querySelectorAll('input[name=donAmtMode]').forEach(r => r.addEventListener('change', () => {
+        const custom = document.querySelector('input[name=donAmtMode]:checked').value === 'custom';
+        $('donAmt').disabled = !custom; if (!custom && don.pick) $('donAmt').value = won(don.pick.total);
+        $('donAmtNote').textContent = custom && don.pick ? `장부 합계는 ${won(don.pick.total)}원입니다.` : '';
+        don.dirty = true; donSaveState(); renderDonPaper(); if (custom) { $('donAmt').focus(); $('donAmt').select(); }
+      }));
+      $('donAmt').addEventListener('input', e => { const d = digits(e.target.value); e.target.value = d ? won(Number(d)) : ''; don.dirty = true; donSaveState(); renderDonPaper(); });
+      $('donSave').addEventListener('click', () => donSave());
+      $('donPinGo').addEventListener('click', donPinSubmit);
+      ['donPin1', 'donPin2'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') donPinSubmit(); }));
+      $('donPinLater').addEventListener('click', () => { $('donLock').hidden = true; don.pendingSave = false; });
       document.querySelectorAll('#donView [data-cfg]').forEach(i => i.addEventListener('input', () => {
         const c = {}; document.querySelectorAll('#donView [data-cfg]').forEach(x => { c[x.dataset.cfg] = x.value; });
         try { localStorage.setItem(DON_CFG_KEY, JSON.stringify(c)); } catch (e) {}
