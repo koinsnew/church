@@ -351,7 +351,9 @@
     .exp-hint:empty { display: none; }
     .exp-hint.is-new { color: var(--amber); } .exp-hint.is-alias { color: var(--navy); }
     .exp-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    .exp-chips button { min-height: 48px; padding: 4px 6px; border: 1px solid var(--rule-strong); border-radius: 10px; background: var(--sheet); font-size: 15px; font-weight: 700; line-height: 1.2; color: var(--ink); cursor: pointer; word-break: keep-all; overflow-wrap: anywhere; text-align: center; }
+    .exp-chips button { min-height: 48px; padding: 4px 6px; border: 1px solid var(--rule-strong); border-radius: 10px; background: var(--sheet); font-size: 15px; font-weight: 700; line-height: 1.2; color: var(--ink); cursor: pointer; word-break: keep-all; text-align: center; }
+    .exp-chips button .etc-sub { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+    .exp-chips button[aria-pressed="true"] .etc-sub { color: #fff; }
     .exp-chips button.more { grid-column: 1 / -1; }
     @media (max-width: 360px) { .exp-chips button { font-size: 14px; padding: 4px 4px; } }
     .exp-chips button:hover { background: var(--sheet-sub); }
@@ -2432,8 +2434,9 @@
       if (more) list = list.slice(0, LIMIT);
       box.innerHTML = list.map(it => `<button type="button" data-item="${esc(it.name)}" aria-pressed="${it.name === cur}">${esc(it.name)}</button>`).join('')
         + (more ? `<button type="button" class="more" data-more="1">항목 모두 보기 ▾</button>` : (expShowAll && !q && expItems.length > 24 ? `<button type="button" class="more" data-less="1">접기 ▴</button>` : ''))
-        + `<button type="button" class="etc" data-item="${ETC}" aria-pressed="${cur === ETC}" style="grid-column: span ${3 - (list.length % 3)}">기타 (직접 적기)</button>`;   // 마지막 줄 빈칸을 기타가 채움
+        + `<button type="button" class="etc" data-item="${ETC}" aria-pressed="${cur === ETC}" style="grid-column: span ${3 - (list.length % 3)}">기타<span class="etc-sub">(직접 적기)</span></button>`;   // 마지막 줄 빈칸을 기타가 채움
       $('expEtcWrap').hidden = cur !== ETC;
+      requestAnimationFrame(fitExpChips);
       const hint = $('expCatHint'); hint.className = 'exp-hint';
       if (!q) hint.textContent = '';
       else if (cur === ETC) { hint.textContent = q.replace(/\s+/g, '') === ETC ? '' : `‘${q}’는 기타로 넣습니다. 아래 '기타 내용'을 확인하세요.`; hint.classList.add('is-alias'); }
@@ -2443,6 +2446,15 @@
       } else if (!list.length) { hint.textContent = "목록에 없는 항목입니다. 아래 '기타 (직접 적기)'를 누르고 내용을 적으세요."; hint.classList.add('is-new'); }
       else { hint.textContent = '아래에서 맞는 항목을 누르세요.'; }
     }
+    function fitExpChips() {
+      document.querySelectorAll('#expChips button[data-item]:not(.etc)').forEach(b => {
+        b.style.fontSize = ''; b.style.whiteSpace = /\s/.test(b.textContent.trim()) ? '' : 'nowrap';
+        if (b.style.whiteSpace !== 'nowrap') return;
+        let size = parseFloat(getComputedStyle(b).fontSize);
+        while (b.scrollWidth > b.clientWidth && size > 11) { size -= 0.5; b.style.fontSize = size + 'px'; }
+      });
+    }
+    window.addEventListener('resize', () => requestAnimationFrame(fitExpChips));
     function bindExpChips() {
       $('expChips').addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return;
