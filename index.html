@@ -341,8 +341,10 @@
     .exp-hint { font-size: 14px; font-weight: 600; color: var(--ink-2); }
     .exp-hint:empty { display: none; }
     .exp-hint.is-new { color: var(--amber); } .exp-hint.is-alias { color: var(--navy); }
-    .exp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .exp-chips button { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-strong); border-radius: 22px; background: var(--sheet); font-size: 15.5px; font-weight: 700; color: var(--ink); cursor: pointer; }
+    .exp-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .exp-chips button { min-height: 48px; padding: 4px 6px; border: 1px solid var(--rule-strong); border-radius: 10px; background: var(--sheet); font-size: 15px; font-weight: 700; line-height: 1.2; color: var(--ink); cursor: pointer; word-break: keep-all; overflow-wrap: anywhere; text-align: center; }
+    .exp-chips button.more { grid-column: 1 / -1; }
+    @media (max-width: 360px) { .exp-chips button { font-size: 14px; padding: 4px 4px; } }
     .exp-chips button:hover { background: var(--sheet-sub); }
     .exp-chips button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
     .exp-chips button.more { border-style: dashed; color: var(--ink-2); font-weight: 600; }
@@ -2420,7 +2422,7 @@
       if (more) list = list.slice(0, LIMIT);
       box.innerHTML = list.map(it => `<button type="button" data-item="${esc(it.name)}" aria-pressed="${it.name === cur}">${esc(it.name)}</button>`).join('')
         + (more ? `<button type="button" class="more" data-more="1">항목 모두 보기 ▾</button>` : (expShowAll && !q && expItems.length > 24 ? `<button type="button" class="more" data-less="1">접기 ▴</button>` : ''))
-        + `<button type="button" class="etc" data-item="${ETC}" aria-pressed="${cur === ETC}">기타 (직접 적기)</button>`;
+        + `<button type="button" class="etc" data-item="${ETC}" aria-pressed="${cur === ETC}" style="grid-column: span ${3 - (list.length % 3)}">기타 (직접 적기)</button>`;   // 마지막 줄 빈칸을 기타가 채움
       $('expEtcWrap').hidden = cur !== ETC;
       const hint = $('expCatHint'); hint.className = 'exp-hint';
       if (!q) hint.textContent = '';
