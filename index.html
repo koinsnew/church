@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;800&family=Nanum+Brush+Script&display=swap">
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <script src="donpaper.js?v=1" defer></script>
+  <script src="donpaper.js?v=2" defer></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
   <style>
@@ -2861,7 +2861,13 @@
       const go = async () => {
         renderDonPaper();
         if ($('donSign').checked && document.fonts) { try { await Promise.race([document.fonts.load(`26pt "Nanum Brush Script"`, don.pick.name), new Promise(r => setTimeout(r, 3000))]); } catch (e) {} }
-        if (asPdf) { savePdf('don', $('donPaperBox').firstElementChild, safeName(`기부금영수증 ${don.year}년 ${don.pick.name}.pdf`)); return; }
+        if (asPdf) {
+          busy('PDF 파일 만드는 중', '잠시만 기다려 주세요…');
+          const fname = safeName(`기부금영수증 ${don.year}년 ${don.pick.name}.pdf`);
+          try { await DonPaper.savePdf($('donPaperBox').firstElementChild, fname); $('dlg').close(); toast(`PDF 파일로 저장했습니다: ${fname}`); }
+          catch (e) { $('dlg').close(); toast(e && e.message === 'lib' ? 'PDF 도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.' : 'PDF를 만들지 못했습니다. 다시 눌러 주세요.'); }
+          return;
+        }
         requestAnimationFrame(() => window.print());
       };
       if (don.dirty || !(don.store && don.store.donors.has(don.pick.name))) {

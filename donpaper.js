@@ -52,5 +52,55 @@
         <div class="dp-foot">210mm×297mm(일반용지 60g/㎡(재활용품))</div>
       </div>`;
   }
-  window.DonPaper = { html, SEAL, CSS_TEXT: CSS };
+
+  // ── PDF·사진 만들기 ─────────────────────────────
+  // 영수증 종이를 화면 크기와 상관없이 같은 폭(1024px 창)에서 그려서, A4 한 장 안에 맞춰 넣습니다.
+  // (휴대폰 브라우저가 글자를 키우거나 화면 폭이 좁아도 좌우가 잘리지 않음)
+  const H2C = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+  const JSPDF = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+  let libP = null;
+  const loadScript = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error('lib')); document.head.appendChild(el); });
+  function loadLibs() {
+    if (window.html2canvas && window.jspdf) return Promise.resolve();
+    if (!libP) libP = Promise.all([window.html2canvas ? 0 : loadScript(H2C), window.jspdf ? 0 : loadScript(JSPDF)]).catch(e => { libP = null; throw e; });
+    return libP;
+  }
+  async function toCanvas(paperEl) {
+    await loadLibs();
+    const holder = document.createElement('div');
+    holder.setAttribute('aria-hidden', 'true');
+    holder.style.cssText = 'position:absolute;left:0;top:0;width:1024px;z-index:-1;pointer-events:none;background:#fff;-webkit-text-size-adjust:100%;text-size-adjust:100%;';
+    const copy = paperEl.cloneNode(true);
+    copy.style.transform = 'none'; copy.style.margin = '0';
+    holder.appendChild(copy); document.body.appendChild(holder);
+    try {
+      if (document.fonts) { try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 3000))]); } catch (e) {} }
+      // 실제로 그려진 크기(브라우저 확대·글자 키움이 있어도 정확)로 잡아야 좌우가 잘리지 않음
+      const rect = copy.getBoundingClientRect();
+      const w = Math.ceil(Math.max(rect.width, copy.offsetWidth)), h = Math.ceil(Math.max(rect.height, copy.offsetHeight));
+      const ios = /iP(hone|ad|od)/.test(navigator.userAgent);
+      return await window.html2canvas(copy, { scale: ios ? 2 : 2.2, backgroundColor: '#ffffff', useCORS: true, logging: false,
+        width: w, height: h, windowWidth: 1024, windowHeight: Math.max(1200, h + 40), scrollX: 0, scrollY: -window.scrollY });
+    } finally { holder.remove(); }
+  }
+  async function makePdf(paperEl) {
+    const canvas = await toCanvas(paperEl);
+    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    const M = 12, maxW = 210 - M * 2, maxH = 297 - M * 2;
+    let w = maxW, h = canvas.height * w / canvas.width;
+    if (h > maxH) { h = maxH; w = canvas.width * h / canvas.height; }
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', M + (maxW - w) / 2, M, w, h);
+    return pdf;
+  }
+  async function savePdf(paperEl, filename) { const pdf = await makePdf(paperEl); pdf.save(filename); }
+  // 사진: A4 종이처럼 흰 여백(12mm 비율)을 둘러서
+  async function toImage(paperEl) {
+    const c = await toCanvas(paperEl);
+    const pad = Math.round(c.width * 12 / 186);
+    const out = document.createElement('canvas'); out.width = c.width + pad * 2; out.height = c.height + pad * 2;
+    const g = out.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, out.width, out.height); g.drawImage(c, pad, pad);
+    return out.toDataURL('image/jpeg', 0.92);
+  }
+
+  window.DonPaper = { html, SEAL, CSS_TEXT: CSS, savePdf, makePdf, toImage, loadLibs };
 })();

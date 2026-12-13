@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;800&family=Nanum+Brush+Script&display=swap">
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <script src="donpaper.js?v=1"></script>
+  <script src="donpaper.js?v=2"></script>
   <style>
     :root {
       --paper: #FDFBF7; --sheet: #FFFFFF; --sheet-sub: #F6F2EA; --ink: #1A1A1A; --ink-2: #4A4A4A; --ink-3: #6E6A62;
@@ -61,6 +61,14 @@
     .busy.show { display: grid; }
     .pdf-holder { position: fixed; left: -10000px; top: 0; }
     .pdf-stage { width: 186mm; background: #fff; }
+    .inapp { display: grid; gap: 10px; padding: 14px 16px; border: 2px solid var(--gold-line); border-radius: 8px; background: #FFF8E6; }
+    .inapp b { font-size: 16.5px; } .inapp p { margin: 0; font-size: 15px; color: var(--ink-2); line-height: 1.6; }
+    .inapp button { height: 50px; border: none; border-radius: 8px; background: #FEE500; color: #191600; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+    .shot { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: auto 1fr auto; background: rgba(20,20,20,.92); color: #fff; }
+    .shot p { margin: 0; padding: 14px 16px; font-size: 16px; font-weight: 700; text-align: center; line-height: 1.5; }
+    .shot .img-wrap { overflow: auto; padding: 0 10px; -webkit-overflow-scrolling: touch; }
+    .shot img { display: block; width: 100%; max-width: 760px; margin: 0 auto; background: #fff; -webkit-touch-callout: default; }
+    .shot button { margin: 12px 16px calc(12px + env(safe-area-inset-bottom)); height: 52px; border: none; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 17px; font-weight: 800; }
     [hidden] { display: none !important; }
     @media print {
       @page { size: A4; margin: 12mm; }
@@ -78,6 +86,11 @@
 <body>
   <main class="wrap">
     <header><div class="church" id="churchName">엘벧엘 교회</div><h1>기부금 영수증</h1></header>
+    <div class="inapp" id="inapp" hidden>
+      <b id="inappTitle">카카오톡 안에서는 PDF 파일 저장이 되지 않습니다</b>
+      <p id="inappText">노란 버튼을 눌러 크롬·사파리 같은 인터넷 앱으로 열면 PDF로 저장할 수 있습니다. 이 화면에서는 '사진으로 저장'을 눌러 영수증을 사진으로 저장할 수 있습니다.</p>
+      <button type="button" id="btnExternal">다른 브라우저로 열기</button>
+    </div>
     <div class="state" id="state" role="status">영수증 정보를 불러오는 중입니다…</div>
 
     <section class="sheet" id="infoSheet" hidden>
@@ -110,6 +123,11 @@
   <div class="bar" id="bar" hidden>
     <button type="button" class="primary" id="btnPdf">PDF로 저장</button>
     <button type="button" class="ghost" id="btnPrint">인쇄</button>
+  </div>
+  <div class="shot" id="shot" hidden role="dialog" aria-label="영수증 사진">
+    <p>사진을 손가락으로 <b>길게 눌러</b> '이미지 저장'(사진 저장)을 고르세요.</p>
+    <div class="img-wrap"><img id="shotImg" alt="기부금 영수증"></div>
+    <button type="button" id="shotClose">닫기</button>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="busy" id="busy">PDF 파일 만드는 중…</div>
@@ -159,32 +177,43 @@
       try { await api('saveReceiptDonorInfo', token, $('rrn').value.trim(), $('addr').value.trim()); toast('교회에 내 정보를 맡겼습니다.'); }
       catch (e) { toast('정보를 맡기지 못했습니다. 영수증은 그대로 저장됩니다.'); }
     }
-    let libP = null;
-    function loadLib() {
-      if (window.html2pdf) return Promise.resolve();
-      if (!libP) libP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'; s.onload = res; s.onerror = () => { libP = null; rej(new Error('lib')); }; document.head.appendChild(s); });
-      return libP;
+    // ── 앱 안 브라우저(카카오톡 등)는 PDF 파일 저장을 막아 둠 → 다른 브라우저로 열기 / 사진으로 저장 ──
+    const UA = navigator.userAgent || '';
+    const IS_KAKAO = /KAKAOTALK/i.test(UA);
+    const IS_LINE = /\bLine\//i.test(UA);
+    const IS_INAPP = IS_KAKAO || IS_LINE || /NAVER\(inapp|Instagram|FBAN|FBAV|DaumApps|BAND\/|everytimeApp|; wv\)/i.test(UA);
+    function openExternal() {
+      const url = location.href;
+      if (IS_KAKAO) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+      else if (IS_LINE) location.href = url + (url.includes('?') ? '&' : '?') + 'openExternalBrowser=1';
+      else toast("화면 오른쪽 위 메뉴(⋮ 또는 ···)에서 '다른 브라우저로 열기'를 눌러 주세요.");
     }
     async function savePdf() {
       if (!check()) return;
+      if (IS_INAPP) { await saveImage(true); return; }
       render();
       $('busy').classList.add('show'); $('btnPdf').disabled = true;
-      const holder = document.createElement('div'); holder.className = 'pdf-holder';
-      const stage = document.createElement('div'); stage.className = 'pdf-stage';
       try {
-        await loadLib();
-        stage.appendChild($('paperBox').firstElementChild.cloneNode(true)); holder.appendChild(stage); document.body.appendChild(holder);
-        if (document.fonts) { try { await Promise.race([document.fonts.load('26pt "Nanum Brush Script"', R.name), new Promise(r => setTimeout(r, 3000))]); } catch (e) {} }
-        const ios = /iP(hone|ad|od)/.test(navigator.userAgent);
         const filename = `기부금영수증 ${R.year}년 ${R.name}.pdf`.replace(/[\\/:*?"<>|#&']/g, '');
-        await html2pdf().set({ margin: [12, 12, 12, 12], filename, image: { type: 'jpeg', quality: 0.95 },
-          html2canvas: { scale: ios ? 1.3 : 1.6, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0 },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(stage).save();
+        await DonPaper.savePdf($('paperBox').firstElementChild, filename);
         toast('PDF 파일로 저장했습니다.');
         keepInfo();
       } catch (e) {
         toast(e && e.message === 'lib' ? 'PDF 도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.' : 'PDF를 만들지 못했습니다. 다시 눌러 주세요.');
-      } finally { holder.remove(); $('busy').classList.remove('show'); $('btnPdf').disabled = false; }
+      } finally { $('busy').classList.remove('show'); $('btnPdf').disabled = false; }
+    }
+    // 사진(그림 파일)으로 보여주고 길게 눌러 저장하게 함 — 카카오톡 안에서도 됨
+    async function saveImage(fromPdf) {
+      if (!check()) return;
+      render();
+      $('busy').textContent = '영수증 사진 만드는 중…'; $('busy').classList.add('show');
+      try {
+        $('shotImg').src = await DonPaper.toImage($('paperBox').firstElementChild);
+        $('shot').hidden = false;
+        if (fromPdf) toast('이 화면에서는 PDF 대신 사진으로 저장합니다. PDF가 필요하면 다른 브라우저로 여세요.');
+        keepInfo();
+      } catch (e) { toast('사진을 만들지 못했습니다. 다시 눌러 주세요.'); }
+      finally { $('busy').classList.remove('show'); $('busy').textContent = 'PDF 파일 만드는 중…'; }
     }
     async function doPrint() {
       if (!check()) return;
@@ -195,6 +224,16 @@
     }
 
     (async () => {
+      if (IS_INAPP) {
+        $('inapp').hidden = false;
+        if (!IS_KAKAO) {
+          $('inappTitle').textContent = '이 앱 안에서는 PDF 파일 저장이 안 될 수 있습니다';
+          $('inappText').textContent = "화면 오른쪽 위 메뉴(⋮ 또는 ···)에서 '다른 브라우저로 열기'를 누르거나, 아래 '사진으로 저장'을 이용해 주세요.";
+          $('btnExternal').hidden = !IS_LINE;
+        }
+        $('btnPrint').textContent = '사진으로 저장';
+        $('btnExternal').addEventListener('click', openExternal);
+      }
       if (!/^[a-f0-9]{32}$/.test(token)) { fail('링크 주소가 올바르지 않습니다.<br>교회 재정부에 다시 받아 주세요.'); return; }
       try {
         const d = await api('getReceiptByToken', token);
@@ -215,7 +254,8 @@
       $('addr').addEventListener('input', render);
       $('sign').addEventListener('change', render);
       $('btnPdf').addEventListener('click', savePdf);
-      $('btnPrint').addEventListener('click', doPrint);
+      $('btnPrint').addEventListener('click', () => IS_INAPP ? saveImage(false) : doPrint());
+      $('shotClose').addEventListener('click', () => { $('shot').hidden = true; });
       window.addEventListener('resize', fit);
     })();
   </script>
