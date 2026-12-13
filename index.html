@@ -2449,6 +2449,7 @@
       const q = $('expCategory').value.trim();
       const cur = q ? canonExp(q) : '';
       let list = (q ? expItems.filter(it => expMatches(it, q)) : expItems).filter(it => it.name !== ETC);
+      list = list.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko'));   // 가나다순
       const LIMIT = q ? 30 : 24;
       const more = !expShowAll && list.length > LIMIT;
       if (more) list = list.slice(0, LIMIT);
