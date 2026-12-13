@@ -335,6 +335,109 @@
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .print-only { display: none; }
 
+
+    /* ══ 지출 항목 고르기 ══ */
+    .lbl-hint { font-weight: 500; font-size: 13.5px; color: var(--ink-3); margin-left: 6px; }
+    .exp-hint { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+    .exp-hint:empty { display: none; }
+    .exp-hint.is-new { color: var(--amber); } .exp-hint.is-alias { color: var(--navy); }
+    .exp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .exp-chips button { min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-strong); border-radius: 22px; background: var(--sheet); font-size: 15.5px; font-weight: 700; color: var(--ink); cursor: pointer; }
+    .exp-chips button:hover { background: var(--sheet-sub); }
+    .exp-chips button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .exp-chips button.more { border-style: dashed; color: var(--ink-2); font-weight: 600; }
+    .link-btn { align-self: flex-start; background: none; border: none; padding: 8px 0; min-height: 40px; color: var(--navy); font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    body.report-open .toast, body.don-open .toast, body.item-open .toast { z-index: 1700; top: 72px; }
+
+    /* ══ 지출 항목 정리 ══ */
+    .report-view.ov-view { z-index: 1550; }
+    .it-help { margin: 0; font-size: 15px; color: var(--ink-2); line-height: 1.6; }
+    .it-search { height: 48px; width: 100%; padding: 0 12px; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--sheet); font: inherit; font-size: 16px; }
+    .it-list { display: grid; }
+    .it-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 10px 2px; border-bottom: 1px solid var(--rule); }
+    .it-row label { display: grid; grid-template-columns: 28px 1fr; gap: 4px 8px; align-items: start; cursor: pointer; min-height: 44px; }
+    .it-row input[type=checkbox] { width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--navy); }
+    .it-name { font-size: 16.5px; font-weight: 800; }
+    .it-meta { grid-column: 2; font-size: 14px; color: var(--ink-3); }
+    .it-alias { grid-column: 2; font-size: 14px; color: var(--navy); }
+    .it-row.is-checked { background: var(--navy-soft); }
+    .it-row .btn-ghost { height: 40px; font-size: 14px; padding: 0 12px; }
+    .it-bar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--navy); color: #fff; border-radius: 8px; box-shadow: 0 -4px 18px rgba(15,20,32,.18); }
+    .it-bar[hidden] { display: none; }
+    .it-bar span { flex: 1; font-weight: 700; }
+    .it-bar button { height: 48px; padding: 0 18px; border: none; border-radius: 8px; background: #fff; color: var(--navy); font-size: 16px; font-weight: 800; cursor: pointer; }
+    .it-bar .ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); }
+
+    /* ══ 기부금 영수증 ══ */
+    .don-step { display: grid; gap: 12px; }
+    .don-months { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+    .don-months select, .don-field input { height: 48px; padding: 0 10px; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--sheet); font: inherit; font-size: 16px; font-weight: 700; color: var(--ink); }
+    .don-list { display: grid; gap: 6px; max-height: 340px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
+    .don-list button { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
+    .don-list button:hover { background: var(--sheet-sub); }
+    .don-list button[aria-pressed="true"] { border: 2px solid var(--navy); background: var(--navy-soft); }
+    .don-list .nm { font-weight: 800; } .don-list .nm small { font-weight: 600; color: var(--ink-3); margin-left: 4px; }
+    .don-list .amt { font-weight: 800; color: var(--navy); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .don-field { display: grid; gap: 5px; }
+    .don-field > span { font-size: 15px; font-weight: 700; color: var(--ink-2); }
+    .don-field input { width: 100%; font-weight: 600; }
+    .don-field small { font-size: 13.5px; color: var(--ink-3); }
+    .don-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .don-picked { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 12px 14px; border-radius: 8px; background: var(--navy-soft); font-size: 16px; font-weight: 700; }
+    .don-picked b { color: var(--navy); }
+    .don-cfg summary { cursor: pointer; font-weight: 700; color: var(--navy); min-height: 44px; display: flex; align-items: center; }
+    .don-cfg .don-grid { margin-top: 8px; }
+    .don-preview { overflow: hidden; border: 1px solid var(--rule); background: #fff; }
+    .don-preview-inner { transform-origin: top left; }
+    @media (max-width: 560px) { .don-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 440px) { .top-nav .title { display: none; } .nav-controls { width: 100%; } .date-input-nav { flex: 1 1 0; width: 0; } }
+
+    /* 영수증 종이 (별지 제45호의2서식) */
+    .don-paper { width: 186mm; padding: 0; background: #fff; color: #000; font-family: 'Pretendard', 'Malgun Gothic', sans-serif; font-size: 9.5pt; line-height: 1.35; }
+    .don-paper .dp-law { font-size: 8pt; }
+    .dp-top { display: grid; grid-template-columns: 44mm 1fr 44mm; align-items: center; margin: 3mm 0 1.5mm; }
+    .dp-serial { border-collapse: collapse; font-size: 8.5pt; }
+    .dp-serial th, .dp-serial td { border: 0.6pt solid #000; padding: 1mm 2mm; font-weight: 500; white-space: nowrap; }
+    .dp-top h1 { margin: 0; text-align: center; font-size: 19pt; font-weight: 800; letter-spacing: 0.45em; padding-left: 0.45em; }
+    .dp-note { font-size: 8pt; margin-bottom: 2mm; }
+    .dp-sec { margin: 2.2mm 0 0.8mm; font-size: 10pt; font-weight: 800; }
+    .dp-t { width: 100%; border-collapse: collapse; table-layout: fixed; border-top: 1.4pt solid #000; border-bottom: 1.4pt solid #000; }
+    .dp-t th, .dp-t td { border: 0.5pt solid #888; height: 8.2mm; padding: 0 1.8mm; text-align: center; vertical-align: middle; font-size: 9.5pt; }
+    .dp-t tr > :first-child { border-left: none; } .dp-t tr > :last-child { border-right: none; }
+    .dp-t th { font-weight: 500; letter-spacing: 0.15em; }
+    .dp-t th.sm { letter-spacing: 0; font-size: 8.5pt; line-height: 1.25; }
+    .dp-t td.big { font-size: 12pt; font-weight: 800; letter-spacing: 0.2em; }
+    .dp-t td.left { text-align: left; font-weight: 700; }
+    .dp-t td.strong { font-weight: 700; }
+    .dp-t.dp-content th, .dp-t.dp-content td { height: 6.6mm; }
+    .dp-t.dp-content td.amt { text-align: right; font-weight: 800; }
+    .dp-t td.law { font-size: 8pt; }
+    .dp-stmt { margin: 3mm 0 0; font-size: 10pt; text-indent: 6mm; line-height: 1.7; }
+    .dp-date { text-align: right; margin: 2.5mm 4mm 0 0; font-size: 10.5pt; font-weight: 700; letter-spacing: 0.05em; }
+    .dp-sign { display: flex; justify-content: flex-end; align-items: center; gap: 22mm; margin-top: 2mm; font-size: 10.5pt; }
+    .dp-sign .who { text-align: right; font-weight: 800; font-size: 12pt; letter-spacing: 0.25em; }
+    .dp-sign .who small { display: block; font-size: 7.5pt; font-weight: 600; letter-spacing: 0; }
+    .dp-recv-stmt { margin: 3mm 0 0 10mm; font-size: 10pt; }
+    .dp-recv { display: flex; justify-content: flex-end; align-items: baseline; gap: 8mm; margin: 2.5mm 0 0; padding-bottom: 2mm; border-bottom: 1.4pt solid #000; font-size: 10.5pt; font-weight: 800; }
+    .dp-recv .p { letter-spacing: 0.08em; font-size: 11pt; } .dp-recv small { font-size: 7.5pt; font-weight: 600; }
+    .dp-guide { margin-top: 3mm; border-top: 1.4pt solid #000; border-bottom: 1.4pt solid #000; font-size: 7.2pt; line-height: 1.45; }
+    .dp-guide h4 { margin: 0; padding: 1mm 0; text-align: center; font-size: 9pt; font-weight: 600; letter-spacing: 0.4em; background: #d9d9d9; border-bottom: 0.5pt solid #888; }
+    .dp-guide ol { margin: 1.2mm 1mm 1.2mm 0; padding-left: 4.5mm; }
+    .dp-guide ul { margin: 0.3mm 0; padding-left: 3mm; list-style: none; }
+    .dp-foot { text-align: right; font-size: 7.5pt; margin-top: 1mm; }
+
+    @media print {
+      body.don-open > *:not(#donView) { display: none !important; }
+      body.don-open { padding: 0 !important; margin: 0 !important; background: #fff !important; overflow: visible !important; height: auto !important; }
+      body.don-open #donView { position: static !important; overflow: visible !important; background: #fff !important; display: block !important; }
+      body.don-open #donView .rv-bar, body.don-open #donView .don-form { display: none !important; }
+      body.don-open #donView .rv-body { display: block; padding: 0; max-width: none; }
+      body.don-open .don-preview { border: none; overflow: visible; height: auto !important; }
+      body.don-open .don-preview-inner { transform: none !important; }
+      body.don-open #donView .sheet { border: none !important; padding: 0 !important; box-shadow: none !important; background: none !important; margin: 0 !important; }
+      body.don-open .don-paper { break-inside: avoid; }
+    }
+
     /* ══ 연말결산 (기간 보고서) ══ */
     .yr-long { display: inline; }
     .report-view { position: fixed; inset: 0; z-index: 1500; background: var(--paper); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
@@ -655,6 +758,10 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h3M8 17h6"/></svg>
         <span class="yr-long">연말</span>결산
       </button>
+      <button type="button" class="btn-ghost" id="btnDon" aria-label="기부금 영수증 만들기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
+        기부금
+      </button>
     </div>
     <div class="panel-tabs" role="tablist" aria-label="화면 선택">
       <button type="button" role="tab" aria-selected="false" data-tab="0" aria-controls="panel0" id="tab0">입력</button>
@@ -676,6 +783,89 @@
     </div>
   </div>
 
+
+
+  <!-- ── 지출 항목 정리 ── -->
+  <section class="report-view ov-view" id="itemView" hidden aria-labelledby="itTitle">
+    <div class="rv-bar">
+      <button type="button" class="btn-ghost" id="itBack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg> 돌아가기</button>
+      <h2 id="itTitle">지출 항목 정리</h2>
+      <span style="width:96px" aria-hidden="true"></span>
+    </div>
+    <div class="rv-body">
+      <div class="sheet" style="display:grid;gap:12px">
+        <p class="it-help">이름만 조금 다르게 적힌 같은 항목(예: '목사님 사례비'와 '목사님사례비')을 <b>하나로 합칩니다.</b><br>
+        합칠 항목에 모두 체크하고 아래 <b>'하나로 합치기'</b>를 누르세요. 누르는 즉시 저장됩니다.<br>
+        <small>장부에 이미 적힌 글자는 그대로 두고, 연말결산과 지출 입력에서 한 항목으로 모아 보여줍니다.</small></p>
+        <input type="text" class="it-search" id="itSearch" lang="ko" autocapitalize="off" spellcheck="false" placeholder="항목 찾기 (예: 선교, 전기)" aria-label="항목 찾기">
+        <div id="itStatus" class="rv-hint" role="status"></div>
+        <div class="it-list" id="itList"></div>
+      </div>
+      <div class="it-bar" id="itBar" hidden>
+        <span id="itCount"></span>
+        <button type="button" class="ghost" id="itClear">선택 해제</button>
+        <button type="button" id="itMerge">하나로 합치기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 기부금 영수증 ── -->
+  <section class="report-view ov-view" id="donView" hidden aria-labelledby="donTitle">
+    <div class="rv-bar">
+      <button type="button" class="btn-ghost" id="donBack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg> 돌아가기</button>
+      <h2 id="donTitle">기부금 영수증</h2>
+      <button type="button" class="btn-ghost" id="donPrint" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg> 출력</button>
+    </div>
+    <div class="rv-body">
+      <div class="don-form" style="display:grid;gap:16px">
+        <div class="sheet don-step">
+          <h3 class="sheet-title" style="margin-bottom:4px">1. 기간</h3>
+          <div class="rv-year" role="group" aria-label="연도 선택">
+            <button type="button" id="donPrevY" aria-label="이전 해">◀</button>
+            <strong id="donYearLabel"></strong>
+            <button type="button" id="donNextY" aria-label="다음 해">▶</button>
+          </div>
+          <div class="don-months">
+            <label class="don-field"><span>시작 달</span><select id="donFromM" aria-label="시작 달"></select></label>
+            <span class="tilde" style="font-weight:800;color:var(--ink-3);padding-top:24px">~</span>
+            <label class="don-field"><span>끝 달</span><select id="donToM" aria-label="끝 달"></select></label>
+          </div>
+        </div>
+        <div class="sheet don-step">
+          <h3 class="sheet-title" style="margin-bottom:4px">2. 기부자 선택 <small id="donCount"></small></h3>
+          <input type="text" class="it-search" id="donSearch" lang="ko" autocapitalize="off" spellcheck="false" placeholder="이름 찾기 (초성도 됩니다: ㅇㄱㅊ)" aria-label="기부자 이름 찾기">
+          <div class="don-list" id="donList" role="group" aria-label="헌금한 성도"></div>
+        </div>
+        <div class="sheet don-step" id="donDetail" hidden>
+          <h3 class="sheet-title" style="margin-bottom:4px">3. 세부 내용</h3>
+          <div class="don-picked" id="donPicked"></div>
+          <div class="don-grid">
+            <label class="don-field"><span>주민등록번호</span><input type="text" id="donRrn" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000000-0000000"><small>영수증에만 쓰고 어디에도 저장하지 않습니다.</small></label>
+            <label class="don-field"><span>일련번호</span><input type="text" id="donSerial" autocomplete="off"><small>자동으로 매깁니다. 바꿔도 됩니다.</small></label>
+          </div>
+          <label class="don-field"><span>주소</span><input type="text" id="donAddr" autocomplete="off" placeholder="예: 서울시 노원구 공릉로 ○○길 ○○"></label>
+          <div class="don-grid">
+            <label class="don-field"><span>발급일</span><input type="date" id="donDate"></label>
+            <label class="don-field"><span>내용</span><input type="text" id="donWhat" value="헌금" autocomplete="off"></label>
+          </div>
+          <details class="don-cfg">
+            <summary>교회 정보 (자동으로 들어감 · 눌러서 고치기)</summary>
+            <div class="don-grid">
+              <label class="don-field"><span>단체명</span><input type="text" data-cfg="org"></label>
+              <label class="don-field"><span>사업자등록번호</span><input type="text" data-cfg="bizno"></label>
+              <label class="don-field"><span>소재지</span><input type="text" data-cfg="addr"></label>
+              <label class="don-field"><span>기부금단체 근거법령</span><input type="text" data-cfg="law"></label>
+              <label class="don-field"><span>기부금 수령인 (목사 이름)</span><input type="text" data-cfg="pastor"></label>
+            </div>
+          </details>
+        </div>
+      </div>
+      <div class="sheet don-step" id="donPreviewWrap" hidden>
+        <h3 class="sheet-title don-form" style="margin-bottom:4px">4. 미리보기 <small>이대로 출력됩니다</small></h3>
+        <div class="don-preview" id="donPreview"><div class="don-preview-inner" id="donPaperBox"></div></div>
+      </div>
+    </div>
+  </section>
 
   <!-- ── 연말결산 (기간 보고서) ── -->
   <section class="report-view" id="reportView" hidden aria-labelledby="rvTitle">
@@ -760,9 +950,12 @@
             </div>
             <div class="recent" id="expRecent" role="status"><div class="recent-title">✓ 목록에 추가했습니다 · 아직 장부에 저장 전</div><div id="expRecentList"></div></div>
             <div class="field">
-              <label for="expCategory">지출 항목</label>
-              <input class="inp" type="text" id="expCategory" lang="ko" autocapitalize="off" spellcheck="false" list="expCategoryList" placeholder="예: 식대, 주보 인쇄">
+              <label for="expCategory">지출 항목 <span class="lbl-hint">아래에서 누르거나, 글자로 찾으세요</span></label>
+              <input class="inp" type="text" id="expCategory" lang="ko" autocapitalize="off" spellcheck="false" placeholder="항목 찾기 (예: 사례비, 식사)" aria-describedby="expCatHint">
               <datalist id="expCategoryList"></datalist>
+              <div class="exp-hint" id="expCatHint" aria-live="polite"></div>
+              <div class="exp-chips" id="expChips" role="group" aria-label="지출 항목 고르기"></div>
+              <button type="button" class="link-btn" id="btnExpItems">같은 항목 합치기 (항목 정리)</button>
             </div>
             <div class="field">
               <label for="expAmount">금액</label>
@@ -1069,6 +1262,7 @@
         members = Array.isArray(list) ? list : [];
         renderMemberList();
       }).withFailureHandler(() => {}).getMembers();
+      loadExpItems();
       bindEvents();
     });
     window.addEventListener('beforeunload', e => { if (hasPending() || saving) { e.preventDefault(); e.returnValue = ''; } });
@@ -1080,7 +1274,7 @@
       document.querySelectorAll('input.money').forEach(el => el.addEventListener('input', () => { formatMoneyInput(el); updateFormTotal(); }));
       $('btnAddSpecial').addEventListener('click', () => addSpecialRow('', 0, 0, true));
       // 글자를 쓰는 모든 입력칸(헌금명·지출 항목): 영어 자판으로 쳐도 한글로
-      const KO_FIELDS = '#envSpecialName, #expCategory, .sp-name';
+      const KO_FIELDS = '#envSpecialName, #expCategory, .sp-name, #itSearch, #donSearch';
       document.addEventListener('input', e => { if (e.target.matches && e.target.matches(KO_FIELDS) && !e.isComposing) koreanize(e.target); });
       document.addEventListener('compositionend', e => { const t = e.target; if (t.matches && t.matches(KO_FIELDS)) setTimeout(() => koreanize(t), 0); });
       document.addEventListener('focusout', e => { if (e.target.matches && e.target.matches(KO_FIELDS)) koreanize(e.target); });
@@ -1104,7 +1298,7 @@
       $('btnBatchSave').addEventListener('click', saveAllPending);
       $('btnDiscard').addEventListener('click', discardAll);
       $('btnPrint').addEventListener('click', printReport);
-      bindYearReport();
+      bindYearReport(); bindExpChips(); bindItemView(); bindDonView(); renderExpChips();
       document.querySelectorAll('[data-action="cancel-edit"]').forEach(b => b.addEventListener('click', () => resetForm(b.dataset.type)));
       $('btnIncDelete').addEventListener('click', () => editMode && removePerson(editMode.person));
       $('btnExpDelete').addEventListener('click', () => editMode && removeExpense(editMode.row));
@@ -1442,6 +1636,7 @@
       $('txtTotalExpense').textContent = won(t.expense) + '원';
       $('expCount').textContent = t.expCount ? `${t.expCount}건` : '';
       $('expCategoryList').innerHTML = Array.from(new Set([...DEFAULT_EXPENSES, ...exp.map(r => r.category)])).map(x => `<option value="${esc(x)}"></option>`).join('');
+      renderExpChips();
 
       renderRecent();
 
@@ -1631,7 +1826,7 @@
       if (editMode) resetForm(editMode.type, true);
       editMode = { type: 'expense', ref: row.ref, row, origin };
       clearErrors('expense'); setSeg('expense');
-      $('expCategory').value = row.category; $('expAmount').value = won(row.amount);
+      $('expCategory').value = row.category; $('expAmount').value = won(row.amount); renderExpChips();
       $('expEditText').textContent = `수정 중: ${row.category}`;
       $('expEditBanner').classList.add('show');
       $('expenseForm').classList.add('editing');
@@ -1754,9 +1949,17 @@
     async function submitExpense() {
       clearErrors('expense');
       koreanize($('expCategory'));
-      const category = $('expCategory').value.trim(), amount = moneyOf('expAmount');
+      let category = $('expCategory').value.trim(); const amount = moneyOf('expAmount');
       if (!category) return fieldError('expense', '지출 항목을 입력해주세요. (예: 식대, 주보 인쇄)', 'expCategory');
       if (amount <= 0) return fieldError('expense', '지출 금액을 입력해주세요.', 'expAmount');
+      if (!expAlias.has(expKey(category))) {
+        const r = await ask({ title: '처음 쓰는 지출 항목입니다', tone: 'warn',
+          html: `<b>${esc(category.replace(/\s+/g, ' '))}</b> 을(를) 새 항목으로 등록할까요?<br>이미 있는 항목과 같은 것이면 '돌아가서 고르기'를 누르고 아래 목록에서 고르세요.`,
+          actions: [{ label: '새 항목으로 등록', value: true, kind: 'primary' }, { label: '돌아가서 고르기', value: false, kind: 'secondary' }] });
+        if (!r) { $('expCategory').focus(); renderExpChips(); return; }
+        expItems.push({ name: category.replace(/\s+/g, ' '), aliases: [] }); rebuildExpAlias(); saveExpItems(); renderExpChips();
+      }
+      category = canonExp(category); $('expCategory').value = category;
       if (amount >= LARGE_AMOUNT) {
         const ok = await ask({ title: '큰 금액이 맞는지 확인해주세요', tone: 'warn',
           html: `${esc(category)} <b>${won(amount)}원</b><br>0이 하나 더 들어가지 않았나요?`,
@@ -1868,20 +2071,36 @@
     const RV_MIN_YEAR = 2020;
     function rvYmd(y, m, d) { return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
     function rvDot(ymd) { const [y, m, d] = ymd.split('-').map(Number); return `${y}년 ${m}월 ${d}일`; }
+    // ── 전체 화면 창 (연말결산 / 기부금 / 항목 정리) 공통: 휴대폰 '뒤로' 버튼으로도 닫힘 ──
+    const overlays = [];
+    let skipPop = 0;
+    function showOverlay(id, cls, returnFocus) {
+      const el = $(id); if (!el.hidden) return false;
+      el.hidden = false; document.body.classList.add(cls);
+      overlays.push({ id, cls, returnFocus });
+      try { history.pushState({ ov: id }, ''); } catch (e) {}
+      el.scrollTop = 0; return true;
+    }
+    function hideOverlay(id, fromPop) {
+      const i = overlays.findIndex(o => o.id === id); if (i < 0) return;
+      const o = overlays.splice(i, 1)[0];
+      $(id).hidden = true; document.body.classList.remove(o.cls);
+      if (!fromPop && history.state && history.state.ov === id) { skipPop++; try { history.back(); } catch (e) { skipPop--; } }
+      if (o.returnFocus && $(o.returnFocus)) $(o.returnFocus).focus({ preventScroll: true });
+    }
+    window.addEventListener('popstate', () => {
+      if (skipPop > 0) { skipPop--; return; }
+      const top = overlays[overlays.length - 1]; if (top) hideOverlay(top.id, true);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      const top = overlays[overlays.length - 1]; if (top) hideOverlay(top.id, false);
+    });
     function openYearReport() {
-      if (!$('reportView').hidden) return;
-      $('reportView').hidden = false; document.body.classList.add('report-open');
-      try { history.pushState({ rv: 1 }, ''); } catch (e) {}
-      $('reportView').scrollTop = 0;
+      if (!showOverlay('reportView', 'report-open', 'btnYear')) return;
       if (!rv.data) rvSetYear(rv.year); else $('rvBack').focus();
     }
-    function closeYearReport(fromPop) {
-      if ($('reportView').hidden) return;
-      $('reportView').hidden = true; document.body.classList.remove('report-open');
-      if (!fromPop && history.state && history.state.rv) { try { history.back(); } catch (e) {} }
-      $('btnYear').focus();
-    }
-    window.addEventListener('popstate', () => { if (!$('reportView').hidden) closeYearReport(true); });
+    function closeYearReport() { hideOverlay('reportView', false); }
     function rvSetYear(y) {
       rv.year = y;
       $('rvStart').value = rvYmd(y, 1, 1); $('rvEnd').value = rvYmd(y, 12, 31);
@@ -1937,7 +2156,7 @@
       });
       (d.exp || []).forEach(([date, cat, amt]) => {
         const mo = byKey[date.slice(0, 7)]; if (!mo) return;
-        const k = String(cat || '').trim() || '항목 없음'; const a = Number(amt) || 0;
+        const k = canonExp(cat) || '항목 없음'; const a = Number(amt) || 0;
         const e1 = mo.expCats[k] || (mo.expCats[k] = { amt: 0, n: 0 }); e1.amt += a; e1.n++;
         const e2 = year.expCats[k] || (year.expCats[k] = { amt: 0, n: 0 }); e2.amt += a; e2.n++;
         mo.exp += a; year.exp += a;
@@ -2031,7 +2250,7 @@
               <tfoot><tr><td>합계</td><td class="hide-sm">${won(Y.cash)}</td><td class="hide-sm">${won(Y.trf)}</td><td class="in">${won(Y.inc)}</td><td class="hide-sm"></td></tr></tfoot></table>
           </div>
           <div class="sheet">
-            <h3 class="sheet-title">지출 항목별 합계</h3>
+            <h3 class="sheet-title">지출 항목별 합계 <small class="screen-only"><button type="button" class="btn-ghost" id="rvItems" style="height:38px;font-size:14px">같은 항목 합치기</button></small></h3>
             ${Y.exp ? `${rvSplit(rvExpenseArr(Y.expCats), 3, '<tr><th>항목</th><th>건수</th><th>합계</th></tr>')}<div class="print-rv rv-ptotal">지출 합계 <b>${won(Y.exp)}</b> (${Object.values(Y.expCats).reduce((s, e) => s + e.n, 0)}건)</div><table class="rv-table screen-only"><thead><tr><th>항목</th><th>건수</th><th>합계</th><th class="hide-sm">비율</th></tr></thead>
               <tbody>${rvExpenseRows(Y.expCats, Y.exp, true)}</tbody>
               <tfoot><tr><td>합계</td><td class="muted">${Object.values(Y.expCats).reduce((s, e) => s + e.n, 0)}건</td><td class="out">${won(Y.exp)}</td><td class="hide-sm"></td></tr></tfoot></table>` : '<div class="rv-empty">지출 없음</div>'}
@@ -2046,6 +2265,7 @@
         mt.addEventListener('click', e => { const tr = e.target.closest('tr[data-month]'); if (tr) go(tr); });
         mt.addEventListener('keydown', e => { const tr = e.target.closest('tr[data-month]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(tr); } });
       }
+      const ri = $('rvItems'); if (ri) ri.addEventListener('click', openItemView);
       const oa = $('rvOpenAll');
       if (oa) oa.addEventListener('click', () => { const ds = [...document.querySelectorAll('.rv-month')]; const open = !ds.every(x => x.open); ds.forEach(x => x.open = open); oa.textContent = open ? '모두 접기' : '모두 펼치기'; });
     }
@@ -2059,13 +2279,325 @@
     }
     function bindYearReport() {
       $('btnYear').addEventListener('click', openYearReport);
-      $('rvBack').addEventListener('click', () => closeYearReport(false));
+      $('rvBack').addEventListener('click', closeYearReport);
       $('rvPrint').addEventListener('click', printYearReport);
       $('rvPrevY').addEventListener('click', () => rvSetYear(rv.year - 1));
       $('rvNextY').addEventListener('click', () => rvSetYear(rv.year + 1));
       $('rvGo').addEventListener('click', rvLoad);
       ['rvStart', 'rvEnd'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') rvLoad(); }));
-      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('reportView').hidden && !document.querySelector('dialog[open]')) closeYearReport(false); });
+    }
+
+
+    // ══ 지출 항목 (시트 '지출항목': 대표 이름 + 같은 항목으로 볼 이름) ══════
+    let expItems = [];                 // [{ name, aliases: [] }]  — 자주 쓰는 순
+    let expAlias = new Map();          // 띄어쓰기 뺀 이름 → 대표 이름
+    let expShowAll = false;
+    const EXP_CACHE = 'elbethel-exp-items';
+    const expKey = s => String(s || '').replace(/\s+/g, '').toLowerCase();
+    function setExpItems(rows) {
+      const map = new Map(), list = [];
+      (rows || []).forEach(r => {
+        const n = String(r[0] || '').trim().replace(/\s+/g, ' '); if (!n) return;
+        let it = map.get(n); if (!it) { it = { name: n, aliases: [] }; map.set(n, it); list.push(it); }
+        const a = String(r[1] || '').trim(); if (a && a !== n && !it.aliases.includes(a)) it.aliases.push(a);
+      });
+      expItems = list; rebuildExpAlias();
+    }
+    function rebuildExpAlias() {
+      expAlias = new Map();
+      expItems.forEach(it => expAlias.set(expKey(it.name), it.name));
+      expItems.forEach(it => it.aliases.forEach(a => { if (!expAlias.has(expKey(a))) expAlias.set(expKey(a), it.name); }));
+    }
+    function canonExp(s) { const t = String(s || '').trim().replace(/\s+/g, ' '); return expAlias.get(expKey(t)) || t; }
+    const expItemRows = () => expItems.flatMap(it => [[it.name, ''], ...it.aliases.map(a => [it.name, a])]);
+    function saveExpItems(done) {
+      try { localStorage.setItem(EXP_CACHE, JSON.stringify(expItemRows())); } catch (e) {}
+      google.script.run
+        .withSuccessHandler(() => { done && done(true); })
+        .withFailureHandler(() => { toast('지출 항목 목록을 저장하지 못했습니다. 인터넷 연결을 확인해 주세요.'); done && done(false); })
+        .saveExpenseItems(expItemRows());
+    }
+    function loadExpItems() {
+      try { const c = JSON.parse(localStorage.getItem(EXP_CACHE) || 'null'); if (Array.isArray(c) && c.length) { setExpItems(c); renderExpChips(); } } catch (e) {}
+      google.script.run.withSuccessHandler(rows => {
+        if (Array.isArray(rows) && rows.length) { setExpItems(rows); try { localStorage.setItem(EXP_CACHE, JSON.stringify(rows)); } catch (e) {} }
+        else if (!expItems.length) setExpItems(DEFAULT_EXPENSES.map(n => [n, '']));
+        renderExpChips(); if (rv.data && !$('reportView').hidden) rvRender(rv.data);
+      }).withFailureHandler(() => { if (!expItems.length) { setExpItems(DEFAULT_EXPENSES.map(n => [n, ''])); renderExpChips(); } }).getExpenseItems();
+    }
+    function expMatches(it, q) {
+      const k = expKey(q); if (!k) return true;
+      const names = [it.name, ...it.aliases];
+      if (isChoOnly(k)) return names.some(n => choOf(expKey(n)).includes(k));
+      return names.some(n => expKey(n).includes(k));
+    }
+    function renderExpChips() {
+      const box = $('expChips'); if (!box) return;
+      const q = $('expCategory').value.trim();
+      const cur = q ? canonExp(q) : '';
+      let list = q ? expItems.filter(it => expMatches(it, q)) : expItems;
+      const LIMIT = q ? 30 : 12;
+      const more = !expShowAll && list.length > LIMIT;
+      if (more) list = list.slice(0, LIMIT);
+      box.innerHTML = list.map(it => `<button type="button" data-item="${esc(it.name)}" aria-pressed="${it.name === cur}">${esc(it.name)}</button>`).join('')
+        + (more ? `<button type="button" class="more" data-more="1">항목 모두 보기 ▾</button>` : (expShowAll && !q && expItems.length > 12 ? `<button type="button" class="more" data-less="1">접기 ▴</button>` : ''));
+      const hint = $('expCatHint'); hint.className = 'exp-hint';
+      if (!q) hint.textContent = '';
+      else if (expAlias.has(expKey(q))) {
+        if (cur !== q.replace(/\s+/g, ' ')) { hint.textContent = `‘${q}’는 ‘${cur}’ 항목으로 저장됩니다.`; hint.classList.add('is-alias'); }
+        else hint.textContent = '✓ 등록된 항목입니다.';
+      } else if (!list.length) { hint.textContent = '처음 쓰는 항목입니다. 추가할 때 새 항목으로 등록할지 묻습니다.'; hint.classList.add('is-new'); }
+      else { hint.textContent = '아래에서 맞는 항목을 누르세요.'; }
+    }
+    function bindExpChips() {
+      $('expChips').addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.more) { expShowAll = true; renderExpChips(); return; }
+        if (b.dataset.less) { expShowAll = false; renderExpChips(); return; }
+        $('expCategory').value = b.dataset.item; renderExpChips();
+        $('expAmount').focus();
+      });
+      $('expCategory').addEventListener('input', () => setTimeout(renderExpChips, 0));
+      $('expCategory').addEventListener('compositionend', () => setTimeout(renderExpChips, 0));
+      $('btnExpItems').addEventListener('click', () => openItemView('btnExpItems'));
+    }
+
+    // ══ 지출 항목 정리 화면 ══════════════════════════
+    const it = { usage: null, loading: false, checked: new Set() };
+    function openItemView(from) {
+      if (!showOverlay('itemView', 'item-open', typeof from === 'string' ? from : null)) return;
+      it.checked.clear(); $('itSearch').value = ''; renderItemView();
+      if (!it.usage && !it.loading) {
+        it.loading = true; $('itStatus').textContent = '장부에서 항목별 사용 내역을 불러오는 중…';
+        google.script.run.withSuccessHandler(d => {
+          it.loading = false; it.usage = new Map();
+          (d.exp || []).forEach(([, c, a]) => { const k = String(c || '').trim(); if (!k) return; const u = it.usage.get(k) || { n: 0, amt: 0 }; u.n++; u.amt += Number(a) || 0; it.usage.set(k, u); });
+          // 장부에는 있는데 목록에 없는 이름은 새 항목으로 보여줌
+          let added = 0;
+          it.usage.forEach((_, name) => { if (!expAlias.has(expKey(name))) { expItems.push({ name: name.replace(/\s+/g, ' ').trim(), aliases: [] }); added++; rebuildExpAlias(); } });
+          if (added) saveExpItems();
+          $('itStatus').textContent = ''; renderItemView();
+        }).withFailureHandler(() => { it.loading = false; $('itStatus').textContent = '사용 내역을 불러오지 못했습니다. 항목 합치기는 그대로 할 수 있습니다.'; })
+        .getPeriodReport('2000-01-01', '2099-12-31');
+      }
+    }
+    function itemUsage(item) {
+      if (!it.usage) return null;
+      let n = 0, amt = 0;
+      it.usage.forEach((u, name) => { if (canonExp(name) === item.name) { n += u.n; amt += u.amt; } });
+      return { n, amt };
+    }
+    function renderItemView() {
+      const q = $('itSearch').value.trim();
+      const list = expItems.filter(x => expMatches(x, q));
+      $('itList').innerHTML = list.length ? list.map(x => {
+        const u = itemUsage(x), chk = it.checked.has(x.name);
+        return `<div class="it-row${chk ? ' is-checked' : ''}">
+          <label><input type="checkbox" data-name="${esc(x.name)}" ${chk ? 'checked' : ''}><span class="it-name">${esc(x.name)}</span>
+            ${u ? `<span class="it-meta num">${u.n ? `${u.n}건 · ${won(u.amt)}원` : '아직 쓴 적 없음'}</span>` : ''}
+            ${x.aliases.length ? `<span class="it-alias">같은 항목: ${x.aliases.map(esc).join(' · ')}</span>` : ''}</label>
+          ${x.aliases.length ? `<button type="button" class="btn-ghost" data-split="${esc(x.name)}">나누기</button>` : '<span></span>'}
+        </div>`;
+      }).join('') : '<div class="rv-empty">찾는 항목이 없습니다.</div>';
+      const n = it.checked.size;
+      $('itBar').hidden = n === 0;
+      $('itCount').textContent = n === 1 ? '1개 선택 · 하나 더 고르세요' : `${n}개 선택`;
+      $('itMerge').disabled = n < 2;
+    }
+    async function mergeItems() {
+      const names = [...it.checked]; if (names.length < 2) return;
+      const target = await ask({ title: '어떤 이름으로 합칠까요?', html: `선택한 ${names.length}개 항목을 한 항목으로 합칩니다.<br>남길 이름을 누르세요.`,
+        actions: [...names.map(n => ({ label: n, value: n, kind: 'secondary' })), { label: '취소', value: null, kind: 'secondary' }], cancelValue: null });
+      if (!target) return;
+      const keep = expItems.find(x => x.name === target);
+      names.filter(n => n !== target).forEach(n => {
+        const x = expItems.find(y => y.name === n); if (!x) return;
+        [x.name, ...x.aliases].forEach(a => { if (a !== keep.name && !keep.aliases.includes(a)) keep.aliases.push(a); });
+        expItems.splice(expItems.indexOf(x), 1);
+      });
+      rebuildExpAlias(); it.checked.clear(); renderItemView(); afterItemsChanged();
+      saveExpItems(ok => { if (ok) toast(`‘${target}’ 한 항목으로 합쳐서 저장했습니다.`); });
+    }
+    function splitItem(name) {
+      const x = expItems.find(y => y.name === name); if (!x) return;
+      const at = expItems.indexOf(x) + 1;
+      const parts = x.aliases.map(a => ({ name: a.replace(/\s+/g, ' ').trim(), aliases: [] })).filter(p => expKey(p.name) !== expKey(x.name));
+      x.aliases = [];
+      expItems.splice(at, 0, ...parts.filter(p => !expItems.some(y => y.name === p.name)));
+      rebuildExpAlias(); renderItemView(); afterItemsChanged();
+      saveExpItems(ok => { if (ok) toast(`‘${name}’ 항목을 따로따로 나눠서 저장했습니다.`); });
+    }
+    function afterItemsChanged() { renderExpChips(); if (rv.data) rvRender(rv.data); }
+    function bindItemView() {
+      $('itBack').addEventListener('click', () => hideOverlay('itemView', false));
+      $('itSearch').addEventListener('input', () => setTimeout(renderItemView, 0));
+      $('itList').addEventListener('change', e => { const c = e.target.closest('input[data-name]'); if (!c) return; c.checked ? it.checked.add(c.dataset.name) : it.checked.delete(c.dataset.name); renderItemView(); });
+      $('itList').addEventListener('click', e => { const b = e.target.closest('button[data-split]'); if (b) splitItem(b.dataset.split); });
+      $('itClear').addEventListener('click', () => { it.checked.clear(); renderItemView(); });
+      $('itMerge').addEventListener('click', mergeItems);
+    }
+
+    // ══ 기부금 영수증 (소득세법 시행규칙 별지 제45호의2서식) ══════════
+    const DON_CFG_KEY = 'elbethel-don-cfg', DON_SERIAL_KEY = 'elbethel-don-serial';
+    const DON_CFG_DEFAULT = { org: '엘벧엘 교회', bizno: '217-89-05933', addr: '서울 노원구 공릉로 114  2층', law: '「법인세법 시행규칙」 제18조제1항제1호', pastor: '이옥선' };
+    const don = { year: new Date().getFullYear(), from: 1, to: 12, data: null, key: '', donors: [], pick: null };
+    function donCfg() { try { return { ...DON_CFG_DEFAULT, ...JSON.parse(localStorage.getItem(DON_CFG_KEY) || '{}') }; } catch (e) { return { ...DON_CFG_DEFAULT }; } }
+    function donSerials() { try { return JSON.parse(localStorage.getItem(DON_SERIAL_KEY) || '{}'); } catch (e) { return {}; } }
+    const spaced = s => Array.from(String(s || '').replace(/\s+/g, '')).join(' ');
+    function todayYmd() { const d = new Date(); return rvYmd(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
+    function openDonView() {
+      if (!showOverlay('donView', 'don-open', 'btnDon')) return;
+      const cfg = donCfg(); document.querySelectorAll('#donView [data-cfg]').forEach(i => { i.value = cfg[i.dataset.cfg] || ''; });
+      if (!$('donDate').value) $('donDate').value = todayYmd();
+      if (!don.data) donLoad(); else { renderDonList(); renderDonPaper(); }
+    }
+    function donFillMonths() {
+      const opt = (sel, v) => Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${i + 1 === v ? 'selected' : ''}>${i + 1}월</option>`).join('');
+      $('donFromM').innerHTML = opt('f', don.from); $('donToM').innerHTML = opt('t', don.to);
+      $('donYearLabel').textContent = `${don.year}년`;
+      $('donPrevY').disabled = don.year <= RV_MIN_YEAR; $('donNextY').disabled = don.year >= new Date().getFullYear() + 1;
+    }
+    function donLoad() {
+      donFillMonths();
+      if (don.from > don.to) { toast('시작 달이 끝 달보다 늦습니다.'); return; }
+      const start = rvYmd(don.year, don.from, 1), end = rvYmd(don.year, don.to, new Date(don.year, don.to, 0).getDate());
+      const key = start + '~' + end; don.key = key;
+      const use = d => { if (don.key !== key) return; don.data = d; don.donors = donorsFrom(d);
+        if (don.pick) don.pick = don.donors.find(x => x.name === don.pick.name) || null;
+        renderDonList(); renderDonPaper(); };
+      if (rv.data && rv.data.start === start && rv.data.end === end) { use(rv.data); return; }
+      $('donList').innerHTML = '<div class="rv-status" role="status" style="padding:20px">장부에서 불러오는 중입니다…</div>'; $('donCount').textContent = '';
+      google.script.run.withSuccessHandler(use)
+        .withFailureHandler(() => { if (don.key === key) $('donList').innerHTML = '<div class="rv-status err" role="alert" style="padding:20px">불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.</div>'; })
+        .getPeriodReport(start, end);
+    }
+    // 같은 이름은 한 사람으로 모음 (직분은 가장 많이 적힌 것). '이월금' 줄은 뺌
+    function donorsFrom(d) {
+      const by = new Map();
+      (d.inc || []).forEach(r => {
+        const sp = splitName(r[1]); const person = (sp.person || String(r[1] || '')).trim();
+        if (!person || /^이월금/.test(person) || /^\d/.test(person)) return;   // 주정헌금 'n명' 같은 묶음 줄은 사람 아님
+        const glued = person.replace(/\s+/g, '').match(/^(.+?)(안수집사|집사|권사|장로|성도|목사|전도사|사모|권찰|청년)$/);
+        const m = glued ? { name: glued[1], role: glued[2] } : splitMember(person); const total = Number(r[10]) || 0; if (!total) return;
+        let o = by.get(m.name); if (!o) { o = { name: m.name, roles: new Map(), total: 0, n: 0 }; by.set(m.name, o); }
+        if (m.role) o.roles.set(m.role, (o.roles.get(m.role) || 0) + 1);
+        o.total += total; o.n++;
+      });
+      return [...by.values()].map(o => ({ name: o.name, role: ([...o.roles.entries()].sort((a, b) => b[1] - a[1])[0] || [''])[0], total: o.total, n: o.n }))
+        .sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+    }
+    function renderDonList() {
+      const q = $('donSearch').value.trim().replace(/\s+/g, '');
+      const list = don.donors.filter(x => !q || x.name.includes(q) || (isChoOnly(q) && choOf(x.name).includes(q)));
+      $('donCount').textContent = don.donors.length ? `헌금한 성도 ${don.donors.length}명` : '';
+      $('donList').innerHTML = list.length ? list.map(x => `<button type="button" data-name="${esc(x.name)}" aria-pressed="${!!(don.pick && don.pick.name === x.name)}"><span class="nm">${esc(x.name)}<small>${esc(x.role)}</small></span><span class="amt">${won(x.total)}원</span></button>`).join('')
+        : `<div class="rv-empty" style="padding:12px">${don.donors.length ? '찾는 이름이 없습니다.' : '이 기간에는 헌금한 성도가 없습니다.'}</div>`;
+    }
+    function donPickPerson(name) {
+      don.pick = don.donors.find(x => x.name === name) || null;
+      const ser = donSerials()[don.year] || {};
+      if (don.pick) {
+        const n = ser[don.pick.name] || (Math.max(0, ...Object.values(ser).map(Number).filter(Number.isFinite)) + 1);
+        $('donSerial').value = `${don.year}-${n}`;
+        $('donRrn').value = ''; $('donAddr').value = '';
+      }
+      renderDonList(); renderDonPaper();
+      if (don.pick) { $('donDetail').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('donRrn').focus({ preventScroll: true }), 350); }
+    }
+    function fmtRrn(el) {
+      const d = digits(el.value).slice(0, 13);
+      el.value = d.length > 6 ? d.slice(0, 6) + '-' + d.slice(6) : d;
+    }
+    function renderDonPaper() {
+      const p = don.pick;
+      $('donDetail').hidden = !p; $('donPreviewWrap').hidden = !p; $('donPrint').disabled = !p;
+      if (!p) return;
+      $('donPicked').innerHTML = `<span>${esc(p.name)} ${esc(p.role)}</span><span>${don.year}년 ${don.from}월~${don.to}월 헌금 <b>${won(p.total)}원</b></span>`;
+      const cfg = {}; document.querySelectorAll('#donView [data-cfg]').forEach(i => { cfg[i.dataset.cfg] = i.value.trim(); });
+      const [dy, dm, dd] = ($('donDate').value || todayYmd()).split('-').map(Number);
+      const what = $('donWhat').value.trim() || '헌금';
+      const empty = '<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+      $('donPaperBox').innerHTML = `<div class="don-paper">
+        <div class="dp-law">■ 소득세법 시행규칙 [별지 제45호의2서식]</div>
+        <div class="dp-top"><table class="dp-serial"><tr><th>일련번호</th><td>${esc($('donSerial').value)}</td></tr></table><h1>기부금 영수증</h1><span></span></div>
+        <div class="dp-note">※ 아래의 작성방법을 읽고 작성하여 주시기 바랍니다.</div>
+        <div class="dp-sec">❶ 기부자</div>
+        <table class="dp-t"><colgroup><col style="width:17%"><col style="width:33%"><col style="width:20%"><col style="width:30%"></colgroup>
+          <tr><th>성 명</th><td class="big">${esc(spaced(p.name))}</td><th class="sm">주민등록번호<br>(사업자등록번호)</th><td class="strong">${esc($('donRrn').value)}</td></tr>
+          <tr><th>주 소</th><td colspan="3" class="left">${esc($('donAddr').value)}</td></tr></table>
+        <div class="dp-sec">❷ 기부금 단체</div>
+        <table class="dp-t"><colgroup><col style="width:17%"><col style="width:33%"><col style="width:20%"><col style="width:30%"></colgroup>
+          <tr><th>단 체 명</th><td class="strong">${esc(cfg.org)}</td><th class="sm">주민등록번호<br>(사업자등록번호)</th><td class="strong">${esc(cfg.bizno)}</td></tr>
+          <tr><th>소 재 지</th><td class="strong">${esc(cfg.addr)}</td><th class="sm">기부금공제대상<br>기부금단체 근거법령</th><td class="law">${esc(cfg.law)}</td></tr></table>
+        <div class="dp-sec">❸ 기부금 모집처(언론기관 등)</div>
+        <table class="dp-t"><colgroup><col style="width:17%"><col style="width:33%"><col style="width:20%"><col style="width:30%"></colgroup>
+          <tr><th>단 체 명</th><td></td><th class="sm">사업자등록번호</th><td></td></tr>
+          <tr><th>소 재 지</th><td colspan="3"></td></tr></table>
+        <div class="dp-sec">❹ 기부내용</div>
+        <table class="dp-t dp-content"><colgroup><col style="width:19%"><col style="width:12%"><col style="width:13%"><col style="width:20%"><col style="width:13%"><col style="width:23%"></colgroup>
+          <tr><th>유 형</th><th>코 드</th><th>구 분</th><th>년 월</th><th>내 용</th><th>금 액</th></tr>
+          <tr><td>종교단체기부금</td><td>41</td><td>금 전</td><td style="line-height:1.2;font-size:8.5pt">${don.year}년 ${don.from}월-<br>${don.year}년 ${don.to}월</td><td>${esc(what)}</td><td class="amt">${won(p.total)}원정</td></tr>
+          ${empty.repeat(5)}</table>
+        <p class="dp-stmt">「소득세법」 제34조, 「조세특례제한법」 제73조, 제76조 및 제88조의4에 따른 기부금을 위와 같이 기부하였음을 증명하여 주시기 바랍니다.</p>
+        <div class="dp-date">${dy}년 &nbsp;${dm}월 &nbsp;${dd}일</div>
+        <div class="dp-sign"><span>신청인</span><span class="who">${esc(spaced(p.name))}<small>(서명 또는 인)</small></span></div>
+        <p class="dp-recv-stmt">위와 같이 기부금을 기부 받았음을 증명합니다.</p>
+        <div class="dp-recv"><span>기부금 수령인</span><span class="p">${esc(cfg.org)} 목사 &nbsp;${esc(spaced(cfg.pastor))}</span><small>(서명 또는 인)</small></div>
+        <div class="dp-guide"><h4>작성방법</h4><ol>
+          <li>“❷ 기부금 단체”는 해당 단체를 기부금공제대상 기부금단체로 규정하고 있는 「소득세법」 또는 「법인세법」 등 관련 법령을 기재하여 기부금영수증을 발행하여야 합니다.(예, 「소득세법 시행령」 제80조제1항제2호 나목, 「법인세법 시행규칙」 제18조제1항제1호) 다만, 기획재정부장관이 지정하는 지정기부금단체 및 기부금대상민간단체의 경우에는 기부금단체 지정 공고번호 및 기부금 인정기한을 기재합니다[예. 기획재정부 공고 제2010-249호(2014.12.31)].</li>
+          <li>“❸ 기부금 모집처(언론기관 등)”는 방송사, 신문사, 통신회사 등 기부금을 대신 접수하여 기부금 단체에 전달하는 기관을 말합니다.</li>
+          <li>“❹ 기부내용”란에 적는 유형ㆍ코드는 다음과 같습니다.<ul>
+            <li>가. 「소득세법」 제34조제2항에 따른 기부금 : 법정, 코드 10</li>
+            <li>나. 「조세특례제한법」 제76조에 따른 기부금 : 정치자금, 코드 20</li>
+            <li>다. 「조세특례제한법」 제73조제1항(제1호 및 제11호 제외)에 따른 기부금 : 조특법 73, 코드 30 (2011.6.30이전까지 지출한 경우)</li>
+            <li>라. 「조세특례제한법」 제73조제1항제11호에 따른 공익법인신탁기부금 : 조특법 73 ① 11, 코드 31 (2011.6.30이전까지 지출한 경우)</li>
+            <li>마. 「소득세법」 제34조제1항(종교단체 기부금 제외)에 따른 기부금 : 지정, 코드 40</li>
+            <li>바. 「소득세법」 제34조제1항에 따른 기부금 중 종교단체기부금 : 종교단체 코드 41</li>
+            <li>사. 「조세특례제한법」 제88조의4에 따른 기부금 : 우리사주, 코드 42</li>
+            <li>아. 필요경비 및 소득공제금액대상에 해당되지 아니하는 기부금 : 공제제외, 코드 50</li></ul></li>
+          <li>구분란에는 “금전기부”의 경우에는 “금전”, “현물기부”의 경우에는 “현물”로 적습니다.</li></ol></div>
+        <div class="dp-foot">210mm×297mm(일반용지 60g/㎡(재활용품))</div>
+      </div>`;
+      fitDonPreview();
+    }
+    function fitDonPreview() {
+      const box = $('donPreview'), inner = $('donPaperBox'), paper = inner.firstElementChild; if (!paper || $('donPreviewWrap').hidden) return;
+      inner.style.transform = ''; box.style.height = '';
+      const s = Math.min(1, box.clientWidth / paper.offsetWidth);
+      inner.style.transform = `scale(${s})`; box.style.height = Math.ceil(paper.offsetHeight * s) + 'px';
+    }
+    async function printDon() {
+      if (!don.pick) return;
+      if (!digits($('donRrn').value) || !$('donAddr').value.trim()) {
+        const r = await ask({ title: '비어 있는 칸이 있습니다', tone: 'warn',
+          html: `${!digits($('donRrn').value) ? '주민등록번호' : ''}${!digits($('donRrn').value) && !$('donAddr').value.trim() ? ', ' : ''}${!$('donAddr').value.trim() ? '주소' : ''}가 비어 있습니다.<br>그대로 출력하면 손으로 적어 넣어야 합니다.`,
+          actions: [{ label: '채우러 가기', value: false, kind: 'primary' }, { label: '그대로 출력', value: true, kind: 'secondary' }] });
+        if (!r) { (!digits($('donRrn').value) ? $('donRrn') : $('donAddr')).focus(); return; }
+      }
+      // 일련번호 기억 (같은 사람은 다음에도 같은 번호)
+      const m = $('donSerial').value.match(/^(\d{4})-(\d+)$/);
+      if (m) { const all = donSerials(); (all[m[1]] = all[m[1]] || {})[don.pick.name] = Number(m[2]); try { localStorage.setItem(DON_SERIAL_KEY, JSON.stringify(all)); } catch (e) {} }
+      renderDonPaper();
+      requestAnimationFrame(() => window.print());
+    }
+    function bindDonView() {
+      $('btnDon').addEventListener('click', openDonView);
+      $('donBack').addEventListener('click', () => hideOverlay('donView', false));
+      $('donPrint').addEventListener('click', printDon);
+      $('donPrevY').addEventListener('click', () => { don.year--; donLoad(); });
+      $('donNextY').addEventListener('click', () => { don.year++; donLoad(); });
+      $('donFromM').addEventListener('change', e => { don.from = Number(e.target.value); if (don.to < don.from) don.to = don.from; donLoad(); });
+      $('donToM').addEventListener('change', e => { don.to = Number(e.target.value); if (don.to < don.from) don.from = don.to; donLoad(); });
+      $('donSearch').addEventListener('input', () => setTimeout(renderDonList, 0));
+      $('donList').addEventListener('click', e => { const b = e.target.closest('button[data-name]'); if (b) donPickPerson(b.dataset.name); });
+      $('donRrn').addEventListener('input', e => { fmtRrn(e.target); renderDonPaper(); });
+      ['donAddr', 'donSerial', 'donDate', 'donWhat'].forEach(id => $(id).addEventListener('input', renderDonPaper));
+      document.querySelectorAll('#donView [data-cfg]').forEach(i => i.addEventListener('input', () => {
+        const c = {}; document.querySelectorAll('#donView [data-cfg]').forEach(x => { c[x.dataset.cfg] = x.value; });
+        try { localStorage.setItem(DON_CFG_KEY, JSON.stringify(c)); } catch (e) {}
+        renderDonPaper();
+      }));
+      window.addEventListener('resize', fitDonPreview);
     }
 
     // ── 출력: A4 2장 안에 맞추기 ──────────────────────
@@ -2098,7 +2630,7 @@
     }
     function cleanupPrint() { const b = document.body; b.classList.remove('printing', 'cols3'); b.style.zoom = ''; b.style.width = ''; }
     function printPages() { preparePrint(); requestAnimationFrame(() => { window.print(); }); }
-    window.addEventListener('beforeprint', () => { if (document.body.classList.contains('report-open')) return; if (!document.body.classList.contains('printing')) preparePrint(); });
+    window.addEventListener('beforeprint', () => { if (document.body.classList.contains('report-open') || document.body.classList.contains('don-open')) return; if (!document.body.classList.contains('printing')) preparePrint(); });
     window.addEventListener('afterprint', cleanupPrint);
   </script>
 </body>
