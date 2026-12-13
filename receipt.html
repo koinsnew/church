@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>기부금 영수증 · 엘벧엘교회</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;800&family=Nanum+Brush+Script&display=swap">
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <script src="donpaper.js?v=1"></script>
+  <style>
+    :root {
+      --paper: #FDFBF7; --sheet: #FFFFFF; --sheet-sub: #F6F2EA; --ink: #1A1A1A; --ink-2: #4A4A4A; --ink-3: #6E6A62;
+      --navy: #1F3D6B; --navy-soft: #E8EEF6; --gold: #8A5A00; --gold-line: #C9A35A; --rule: #E2DCCF; --rule-strong: #C9C1B0; --red: #B3261E;
+      --serif: 'Noto Serif KR', serif; --sans: 'Pretendard', -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.55; -webkit-text-size-adjust: 100%; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 18px 14px 120px; display: grid; gap: 14px; }
+    .wrap { grid-template-columns: minmax(0, 1fr); } .wrap > * { min-width: 0; }
+    header { text-align: center; padding: 10px 0 4px; }
+    header .church { font-family: var(--serif); font-weight: 800; color: var(--navy); font-size: 15px; letter-spacing: .08em; }
+    header h1 { margin: 2px 0 0; font-family: var(--serif); font-size: 26px; font-weight: 800; }
+    header::after { content: ''; display: block; width: 120px; margin: 10px auto 0; border-top: 3px double var(--gold-line); }
+    .sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 18px 16px; }
+    .hello { font-size: 18px; font-weight: 800; }
+    .hello small { display: block; font-size: 15px; font-weight: 500; color: var(--ink-2); margin-top: 2px; }
+    .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 14px 0 0; font-size: 16px; }
+    .facts dt { color: var(--ink-3); font-weight: 600; } .facts dd { margin: 0; font-weight: 700; }
+    .facts dd.amt { color: var(--navy); font-size: 20px; font-weight: 800; }
+    h2 { margin: 0 0 12px; font-family: var(--serif); font-size: 19px; }
+    .field { display: grid; gap: 6px; margin-bottom: 14px; }
+    .field > span { font-size: 15px; font-weight: 700; color: var(--ink-2); }
+    .field input { height: 52px; padding: 0 14px; border: 1px solid var(--rule-strong); border-radius: 8px; background: #fff; font: inherit; font-size: 18px; font-weight: 600; color: var(--ink); width: 100%; }
+    .field input:focus { outline: 3px solid rgba(31,61,107,.25); border-color: var(--navy); }
+    .field small { font-size: 13.5px; color: var(--ink-3); }
+    .field.err input { border-color: var(--red); } .field .msg { color: var(--red); font-size: 14px; font-weight: 700; }
+    .opt { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .opt input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--navy); flex: none; }
+    .opt small { display: block; font-weight: 500; font-size: 13.5px; color: var(--ink-3); }
+    .preview { overflow: hidden; border: 1px solid var(--rule); background: #fff; }
+    .preview-inner { transform-origin: top left; }
+    .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; gap: 10px; justify-content: center; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--sheet); border-top: 1px solid var(--rule); box-shadow: 0 -8px 18px -10px rgba(15,20,32,.25); }
+    .bar button { height: 52px; border-radius: 8px; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+    .bar .primary { flex: 1 1 0; max-width: 360px; border: none; background: var(--navy); color: #fff; }
+    .bar .ghost { flex: 0 0 auto; padding: 0 18px; border: 1px solid var(--rule-strong); background: #fff; color: var(--ink); }
+    .bar button:disabled { opacity: .5; }
+    .state { text-align: center; padding: 50px 16px; font-size: 17px; color: var(--ink-2); }
+    .state.err { color: var(--red); font-weight: 700; }
+    .note { font-size: 13.5px; color: var(--ink-3); line-height: 1.6; margin: 0; }
+    .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 30; max-width: 92vw; padding: 12px 18px; border-radius: 8px; background: var(--ink); color: #fff; font-weight: 700; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+    .toast.show { opacity: 1; }
+    .busy { position: fixed; inset: 0; z-index: 40; display: none; place-items: center; background: rgba(253,251,247,.85); font-size: 17px; font-weight: 700; color: var(--navy); }
+    .busy.show { display: grid; }
+    .pdf-holder { position: fixed; left: -10000px; top: 0; }
+    .pdf-stage { width: 186mm; background: #fff; }
+    [hidden] { display: none !important; }
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      body { background: #fff; }
+      body > *:not(.wrap) { display: none !important; }
+      .wrap { display: block; padding: 0; max-width: none; }
+      .wrap > *:not(#previewSheet) { display: none !important; }
+      #previewSheet { border: none; padding: 0; }
+      #previewSheet h2, #previewSheet .note { display: none; }
+      .preview { border: none; overflow: visible; height: auto !important; }
+      .preview-inner { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header><div class="church" id="churchName">엘벧엘 교회</div><h1>기부금 영수증</h1></header>
+    <div class="state" id="state" role="status">영수증 정보를 불러오는 중입니다…</div>
+
+    <section class="sheet" id="infoSheet" hidden>
+      <div class="hello" id="hello"></div>
+      <dl class="facts">
+        <dt>기간</dt><dd id="fPeriod"></dd>
+        <dt>기부금액</dt><dd class="amt" id="fAmount"></dd>
+        <dt>일련번호</dt><dd id="fSerial"></dd>
+      </dl>
+    </section>
+
+    <section class="sheet" id="formSheet" hidden>
+      <h2>내 정보 넣기</h2>
+      <label class="field" id="rrnField"><span>주민등록번호</span>
+        <input type="text" id="rrn" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000000-0000000">
+        <small>연말정산(기부금 공제)에 필요합니다. 13자리를 넣어 주세요.</small><span class="msg" id="rrnMsg"></span></label>
+      <label class="field" id="addrField"><span>주소</span>
+        <input type="text" id="addr" autocomplete="street-address" placeholder="예: 서울시 노원구 공릉로 ○○길 ○○"><span class="msg" id="addrMsg"></span></label>
+      <label class="opt"><input type="checkbox" id="sign" checked><span>서명란에 내 이름 손글씨 서명 넣기</span></label>
+      <label class="opt"><input type="checkbox" id="keep"><span>다음 해에도 쓰도록 교회에 내 정보 맡기기<small>체크하면 PDF를 저장할 때 주민등록번호와 주소가 교회 재정부에 보관됩니다. 체크하지 않으면 이 화면에서 영수증을 만드는 데만 쓰고 어디에도 남지 않습니다.</small></span></label>
+    </section>
+
+    <section class="sheet" id="previewSheet" hidden>
+      <h2>미리보기</h2>
+      <div class="preview" id="preview"><div class="preview-inner" id="paperBox"></div></div>
+      <p class="note" style="margin-top:10px">이대로 PDF 파일로 저장되거나 인쇄됩니다.</p>
+    </section>
+  </main>
+
+  <div class="bar" id="bar" hidden>
+    <button type="button" class="primary" id="btnPdf">PDF로 저장</button>
+    <button type="button" class="ghost" id="btnPrint">인쇄</button>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="busy" id="busy">PDF 파일 만드는 중…</div>
+
+  <script>
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyjHbMhceOHBf_NFu1NsjBM3ogUTIPg2GLaWh1hiYS1MoUBmvhnsjOuWbWHDEICCT4/exec';
+    const $ = id => document.getElementById(id);
+    const won = n => (Number(n) || 0).toLocaleString('ko-KR');
+    const digits = s => String(s || '').replace(/[^\d]/g, '');
+    const token = new URLSearchParams(location.search).get('t') || '';
+    let R = null;
+
+    async function api(fn, ...args) {
+      const res = await fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) });
+      const j = await res.json();
+      if (!j.ok) throw new Error(j.error || '오류');
+      return j.data;
+    }
+    function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 4000); }
+    function fail(msg) { $('state').hidden = false; $('state').className = 'state err'; $('state').innerHTML = msg; }
+
+    function render() {
+      if (!R) return;
+      const t = new Date();
+      $('paperBox').innerHTML = DonPaper.html({
+        serial: R.serial, name: R.name, rrn: $('rrn').value, addr: $('addr').value.trim(), cfg: R.cfg || {},
+        year: R.year, from: R.from || 1, to: R.to || 12, what: R.what || '헌금', amount: R.amount,
+        dy: t.getFullYear(), dm: t.getMonth() + 1, dd: t.getDate(), sign: $('sign').checked, seal: R.seal !== false });
+      fit();
+    }
+    function fit() {
+      const box = $('preview'), inner = $('paperBox'), paper = inner.firstElementChild; if (!paper) return;
+      inner.style.transform = ''; box.style.height = '';
+      const s = Math.min(1, box.clientWidth / paper.offsetWidth);
+      inner.style.transform = `scale(${s})`; box.style.height = Math.ceil(paper.offsetHeight * s) + 'px';
+    }
+    function check() {
+      let ok = true;
+      const d = digits($('rrn').value);
+      $('rrnField').classList.toggle('err', d.length !== 13); $('rrnMsg').textContent = d.length === 13 ? '' : '주민등록번호 13자리를 넣어 주세요.';
+      $('addrField').classList.toggle('err', !$('addr').value.trim()); $('addrMsg').textContent = $('addr').value.trim() ? '' : '주소를 넣어 주세요.';
+      if (d.length !== 13) { ok = false; $('rrn').focus(); } else if (!$('addr').value.trim()) { ok = false; $('addr').focus(); }
+      return ok;
+    }
+    async function keepInfo() {
+      if (!$('keep').checked) return;
+      try { await api('saveReceiptDonorInfo', token, $('rrn').value.trim(), $('addr').value.trim()); toast('교회에 내 정보를 맡겼습니다.'); }
+      catch (e) { toast('정보를 맡기지 못했습니다. 영수증은 그대로 저장됩니다.'); }
+    }
+    let libP = null;
+    function loadLib() {
+      if (window.html2pdf) return Promise.resolve();
+      if (!libP) libP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'; s.onload = res; s.onerror = () => { libP = null; rej(new Error('lib')); }; document.head.appendChild(s); });
+      return libP;
+    }
+    async function savePdf() {
+      if (!check()) return;
+      render();
+      $('busy').classList.add('show'); $('btnPdf').disabled = true;
+      const holder = document.createElement('div'); holder.className = 'pdf-holder';
+      const stage = document.createElement('div'); stage.className = 'pdf-stage';
+      try {
+        await loadLib();
+        stage.appendChild($('paperBox').firstElementChild.cloneNode(true)); holder.appendChild(stage); document.body.appendChild(holder);
+        if (document.fonts) { try { await Promise.race([document.fonts.load('26pt "Nanum Brush Script"', R.name), new Promise(r => setTimeout(r, 3000))]); } catch (e) {} }
+        const ios = /iP(hone|ad|od)/.test(navigator.userAgent);
+        const filename = `기부금영수증 ${R.year}년 ${R.name}.pdf`.replace(/[\\/:*?"<>|#&']/g, '');
+        await html2pdf().set({ margin: [12, 12, 12, 12], filename, image: { type: 'jpeg', quality: 0.95 },
+          html2canvas: { scale: ios ? 1.3 : 1.6, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0 },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(stage).save();
+        toast('PDF 파일로 저장했습니다.');
+        keepInfo();
+      } catch (e) {
+        toast(e && e.message === 'lib' ? 'PDF 도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.' : 'PDF를 만들지 못했습니다. 다시 눌러 주세요.');
+      } finally { holder.remove(); $('busy').classList.remove('show'); $('btnPdf').disabled = false; }
+    }
+    async function doPrint() {
+      if (!check()) return;
+      render();
+      if (document.fonts) { try { await Promise.race([document.fonts.load('26pt "Nanum Brush Script"', R.name), new Promise(r => setTimeout(r, 3000))]); } catch (e) {} }
+      keepInfo();
+      requestAnimationFrame(() => window.print());
+    }
+
+    (async () => {
+      if (!/^[a-f0-9]{32}$/.test(token)) { fail('링크 주소가 올바르지 않습니다.<br>교회 재정부에 다시 받아 주세요.'); return; }
+      try {
+        const d = await api('getReceiptByToken', token);
+        if (d.error) { fail(d.error === 'expired' ? '링크를 열 수 있는 기간이 지났습니다.<br>교회 재정부에 새 링크를 요청해 주세요.' : '영수증을 찾을 수 없습니다.<br>교회 재정부에 다시 받아 주세요.'); return; }
+        R = d;
+      } catch (e) { fail('불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.'); return; }
+      $('state').hidden = true;
+      ['infoSheet', 'formSheet', 'previewSheet', 'bar'].forEach(id => $(id).hidden = false);
+      const org = (R.cfg && R.cfg.org) || '엘벧엘 교회';
+      $('churchName').textContent = org; document.title = `기부금 영수증 · ${org}`;
+      $('hello').textContent = `${R.name} ${R.role || ''}님`;
+      const sm = document.createElement('small'); sm.textContent = `${org}에 드린 ${R.year}년 헌금의 기부금 영수증입니다.`; $('hello').appendChild(sm);
+      $('fPeriod').textContent = `${R.year}년 ${R.from || 1}월 ~ ${R.to || 12}월`;
+      $('fAmount').textContent = `${won(R.amount)}원`;
+      $('fSerial').textContent = R.serial || '-';
+      render();
+      $('rrn').addEventListener('input', e => { const d = digits(e.target.value).slice(0, 13); e.target.value = d.length > 6 ? d.slice(0, 6) + '-' + d.slice(6) : d; render(); });
+      $('addr').addEventListener('input', render);
+      $('sign').addEventListener('change', render);
+      $('btnPdf').addEventListener('click', savePdf);
+      $('btnPrint').addEventListener('click', doPrint);
+      window.addEventListener('resize', fit);
+    })();
+  </script>
+</body>
+</html>
