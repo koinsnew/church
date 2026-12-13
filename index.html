@@ -167,11 +167,13 @@
     #incomeForm > .form-actions, #expenseForm > .form-actions {
       position: sticky; bottom: -1px; z-index: 6;
       margin-left: calc(-1 * var(--fa-pad, 20px)); margin-right: calc(-1 * var(--fa-pad, 20px));
-      padding: 10px var(--fa-pad, 20px) 12px;
+      padding: 6px var(--fa-pad, 20px) 7px;
       background: var(--sheet); border-top: 1px solid var(--rule); box-shadow: 0 -8px 16px -10px rgba(15,20,32,.22);
       border-radius: 0 0 4px 4px;
     }
-    form.editing#incomeForm > .form-actions, form.editing#expenseForm > .form-actions { margin-left: calc(-1 * var(--fa-pad, 20px)); margin-right: calc(-1 * var(--fa-pad, 20px)); padding: 10px var(--fa-pad, 20px) 12px; border-radius: 0 0 8px 8px; background: var(--amber-soft); border: 1px solid var(--amber-line); }
+    #incomeForm > .form-actions button, #expenseForm > .form-actions button { height: 40px; min-height: 40px; padding: 0 16px; font-size: 15px; }
+    #incomeForm > .form-actions .btn-primary, #expenseForm > .form-actions .btn-primary { min-width: 112px; }
+    form.editing#incomeForm > .form-actions, form.editing#expenseForm > .form-actions { margin-left: calc(-1 * var(--fa-pad, 20px)); margin-right: calc(-1 * var(--fa-pad, 20px)); padding: 6px var(--fa-pad, 20px) 7px; border-radius: 0 0 8px 8px; background: var(--amber-soft); border: 1px solid var(--amber-line); }
     .form-actions .spacer { flex: 1; }
     .near-split { flex: 1; text-align: right; font-size: 14px; font-weight: 600; color: var(--ink-2); }
     .name-row { display: flex; gap: 8px; align-items: flex-end; }
@@ -487,6 +489,8 @@
     .rv-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 10px 20px; background: var(--sheet); border-bottom: 1px solid var(--rule); box-shadow: inset 0 -3px 0 -2px var(--gold-line); }
     .rv-bar h2 { flex: 1; margin: 0; font-family: var(--serif); font-size: 20px; font-weight: 800; color: var(--navy); text-align: center; }
     .rv-body { max-width: 980px; margin: 0 auto; padding: 18px 16px 48px; display: grid; gap: 16px; }
+    .rv-body { grid-template-columns: minmax(0, 1fr); } .rv-body > *, #rvOut > *, .rv-two > * { min-width: 0; }
+    #rvOut { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
     .rv-filter { display: grid; gap: 14px; }
     .rv-year { display: flex; align-items: center; justify-content: center; gap: 10px; }
     .rv-year button { width: 48px; height: 48px; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--sheet); font-size: 20px; font-weight: 800; color: var(--navy); cursor: pointer; }
@@ -513,14 +517,21 @@
     .rv-table th:first-child, .rv-table td:first-child { text-align: left; }
     .rv-table td { padding: 9px 6px; text-align: right; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .rv-table td:first-child { white-space: normal; font-weight: 700; }
+    /* 이름 칸이 숫자 칸에 밀려 한 글자씩 줄바뀜하지 않게: 넉넉한 최소 폭 + 단어 단위 줄바꿈 (한 줄, 길면 두 줄) */
+    .rv-table td:first-child { word-break: keep-all; overflow-wrap: break-word; line-height: 1.35; }
+    .rv-two .rv-table th:first-child, .rv-two .rv-table td:first-child { min-width: 8.5em; }
+    .rv-month-body .rv-table td:first-child { min-width: 6.5em; }
+    @media (max-width: 560px) { .rv-two .rv-table th:first-child, .rv-two .rv-table td:first-child { min-width: 6.5em; } }
     .rv-table tr.sub td { font-size: 14.5px; color: var(--ink-2); padding-top: 5px; padding-bottom: 5px; }
     .rv-table tr.sub td:first-child { font-weight: 500; padding-left: 18px; }
     .rv-table tr.sub td:first-child::before { content: '· '; color: var(--gold); }
+    /* 기타 아래 내용은 무조건 한 줄 (길면 … 으로 줄이고, 누르거나 마우스를 올리면 전체가 보임) */
+    .rv-table tr.sub.etc-sub td:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0; width: 100%; min-width: 0; }
     .rv-table tfoot td { border-top: 3px double var(--gold-line); border-bottom: none; font-weight: 800; font-size: 17px; }
     .rv-table .in { color: var(--navy); } .rv-table .out { color: var(--red); } .rv-table .neg { color: var(--red); }
     .rv-table .muted { color: var(--ink-3); font-weight: 500; }
     .rv-table tbody tr.go { cursor: pointer; } .rv-table tbody tr.go:hover td { background: var(--sheet-sub); }
-    .rv-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+    .rv-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }   /* 헌금·지출 합계 표는 위아래로 (이름 칸 넉넉히) */
     .rv-months { display: grid; gap: 12px; }
     .rv-month { padding: 0; overflow: hidden; scroll-margin-top: 76px; }
     .rv-month > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 14px 18px; }
@@ -549,9 +560,17 @@
       .rv-table { font-size: 15px; } .rv-table td, .rv-table th { padding-left: 3px; padding-right: 3px; }
       .rv-table .hide-sm { display: none; }
       .rv-sum b { font-size: 18px; }
-      .rv-range input { min-width: 0; width: 100%; } .rv-range label { flex: 1 1 130px; } .rv-range .tilde { display: none; } .rv-range .btn-primary { flex: 1 1 100%; }
+      .rv-range input { min-width: 0; width: 100%; } .rv-range label { flex: 1 1 120px; min-width: 0; }
+      .rv-year strong { min-width: 0; flex: 1; font-size: 21px; } .rv-year { gap: 8px; } .rv-range .tilde { display: none; } .rv-range .btn-primary { flex: 1 1 100%; }
       .rv-month > summary { padding: 12px 12px; gap: 2px 10px; } .rv-month > summary .m { min-width: 44px; font-size: 18px; } .rv-month-body { padding: 10px 12px 14px; }
       .rv-body .sheet-title { flex-direction: column; align-items: flex-start; gap: 2px; font-size: 19px; }
+    }
+    @media (max-width: 380px) {
+      .rv-table { font-size: 13.5px; } .rv-table th { font-size: 12.5px; }
+      .rv-table td, .rv-table th { padding-left: 2px !important; padding-right: 2px !important; }
+      .rv-table tfoot td { font-size: 14.5px; }
+      .rv-two .rv-table th:first-child, .rv-two .rv-table td:first-child { min-width: 5.5em; }
+      .rv-table tr.sub td:first-child { padding-left: 10px !important; }
     }
     @media (max-width: 440px) { .yr-long { display: none; } .nav-controls .btn-ghost svg { display: none; } .nav-controls .btn-ghost { padding: 0 10px; } .date-input-nav { width: 124px; } }
 
@@ -590,6 +609,7 @@
       body.report-open .print-rv { display: block !important; }
       body.report-open .rv-cols { display: grid !important; grid-template-columns: repeat(var(--cols), 1fr); gap: 0 5mm; align-items: start; }
       body.report-open .rv-cols .rv-table td:first-child { white-space: normal; word-break: keep-all; }
+      body.report-open .rv-table th:first-child, body.report-open .rv-table td:first-child { min-width: 0; }
       body.report-open .rv-ptotal { text-align: right; font-size: 9pt; padding-top: 1mm; border-top: 2pt double #000; margin-top: 0.5mm; }
       body.report-open .rv-months { display: block !important; }
       body.report-open .rv-month + .rv-month { margin-top: 3.5mm; }
@@ -629,7 +649,7 @@
       .panels::-webkit-scrollbar { display: none; }
       .panel { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; overscroll-behavior-y: contain; padding: 12px 10px 24px; gap: 12px; }
       .sheet { padding: 16px 14px; --fa-pad: 14px; }
-      #incomeForm > .form-actions, #expenseForm > .form-actions { bottom: -24px; padding-bottom: 14px; }
+      #incomeForm > .form-actions, #expenseForm > .form-actions { bottom: -24px; padding-bottom: 6px; }
       .pending-bar { padding: 10px 12px; }
       .bottom-bar { column-gap: 18px; padding-left: 12px; padding-right: 12px; }
       .bal-val { font-size: 20px; }
@@ -2262,7 +2282,7 @@
     }
     const expSort = (a, b) => (a[0] === ETC) - (b[0] === ETC) || b[1].amt - a[1].amt;   // 기타는 맨 아래
     const etcSubRows = (e, withRatio) => e.sub ? Object.entries(e.sub).sort((a, b) => b[1].amt - a[1].amt).map(([d, s]) =>
-      `<tr class="sub"><td>${esc(d)}</td><td class="muted">${s.n > 1 ? s.n + '건' : ''}</td><td>${won(s.amt)}</td>${withRatio ? '<td class="hide-sm"></td>' : ''}</tr>`) : [];
+      `<tr class="sub etc-sub"><td colspan="2" title="${esc(d)}">${esc(d)}${s.n > 1 ? ` <span class="muted">(${s.n}건)</span>` : ''}</td><td>${won(s.amt)}</td>${withRatio ? '<td class="hide-sm"></td>' : ''}</tr>`) : [];
     function rvExpenseRows(expCats, total, withRatio) {
       return Object.entries(expCats).sort(expSort).map(([k, e]) =>
         `<tr><td>${esc(k)}</td><td class="muted">${e.n}건</td><td class="out">${won(e.amt)}</td>${withRatio ? `<td class="muted hide-sm">${total ? (e.amt / total * 100).toFixed(1) : '0.0'}%</td>` : ''}</tr>` + etcSubRows(e, withRatio).join('')).join('');
