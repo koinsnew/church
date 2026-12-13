@@ -78,7 +78,7 @@
       .panel[data-panel="0"] { position: sticky; top: calc(var(--nav-h) + 20px); max-height: calc(100vh - var(--nav-h) - var(--bottom-h) - 40px); overflow-y: auto; overscroll-behavior: contain; border-radius: 6px; }
     }
 
-    .sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; padding: 20px 22px; box-shadow: 0 1px 0 var(--rule); }
+    .sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; padding: 20px 22px; --fa-pad: 22px; box-shadow: 0 1px 0 var(--rule); }
     .sheet-title {
       margin: 0 0 16px; padding-bottom: 10px; border-bottom: 3px double var(--gold-line);
       font-family: var(--serif); font-size: 20px; font-weight: 800; color: var(--ink);
@@ -163,6 +163,15 @@
     .form-error { display: none; margin-top: 10px; color: var(--red); font-size: 15px; font-weight: 700; }
     .form-error.show { display: block; }
     .form-actions { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+    /* '목록에 추가' 줄은 스크롤해도 화면 아래에 붙어 따라옴 */
+    #incomeForm > .form-actions, #expenseForm > .form-actions {
+      position: sticky; bottom: -1px; z-index: 6;
+      margin-left: calc(-1 * var(--fa-pad, 20px)); margin-right: calc(-1 * var(--fa-pad, 20px));
+      padding: 10px var(--fa-pad, 20px) 12px;
+      background: var(--sheet); border-top: 1px solid var(--rule); box-shadow: 0 -8px 16px -10px rgba(15,20,32,.22);
+      border-radius: 0 0 4px 4px;
+    }
+    form.editing#incomeForm > .form-actions, form.editing#expenseForm > .form-actions { margin-left: calc(-1 * var(--fa-pad, 20px)); margin-right: calc(-1 * var(--fa-pad, 20px)); padding: 10px var(--fa-pad, 20px) 12px; border-radius: 0 0 8px 8px; background: var(--amber-soft); border: 1px solid var(--amber-line); }
     .form-actions .spacer { flex: 1; }
     .near-split { flex: 1; text-align: right; font-size: 14px; font-weight: 600; color: var(--ink-2); }
     .name-row { display: flex; gap: 8px; align-items: flex-end; }
@@ -617,7 +626,8 @@
       }
       .panels::-webkit-scrollbar { display: none; }
       .panel { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; overscroll-behavior-y: contain; padding: 12px 10px 24px; gap: 12px; }
-      .sheet { padding: 16px 14px; }
+      .sheet { padding: 16px 14px; --fa-pad: 14px; }
+      #incomeForm > .form-actions, #expenseForm > .form-actions { bottom: -24px; padding-bottom: 14px; }
       .pending-bar { padding: 10px 12px; }
       .bottom-bar { column-gap: 18px; padding-left: 12px; padding-right: 12px; }
       .bal-val { font-size: 20px; }
