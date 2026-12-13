@@ -548,6 +548,9 @@
     .rv-month-body .rv-table td { padding: 6px 4px; }
     .rv-empty { color: var(--ink-3); font-size: 14.5px; padding: 6px 0; }
     .rv-print-head { display: none; }
+    /* PDF로 만들 때 화면 밖에서 그리는 A4 종이 */
+    .pdf-holder { position: fixed; left: -10000px; top: 0; }
+    .pdf-stage { width: 186mm; background: #fff; color: #000; }
     .print-rv { display: none; }
     .rv-month > summary { position: relative; padding-right: 46px !important; }
     .rv-month > summary .chev { position: absolute; right: 14px; top: 50%; margin-top: -9px; }
@@ -555,7 +558,8 @@
     @media (max-width: 999px) { .rv-sum { grid-template-columns: 1fr 1fr; } .rv-sum > div { border-left: none; border-top: 1px solid var(--rule); } .rv-sum > div:nth-child(-n+2) { border-top: none; } .rv-sum > div:nth-child(even) { border-left: 1px solid var(--rule); } .rv-sum .is-end { grid-column: 1 / -1; border-left: none !important; } }
     @media (max-width: 720px) { .rv-two, .rv-month-body { grid-template-columns: 1fr; } }
     @media (max-width: 560px) {
-      .rv-bar { padding: 8px 10px; } .rv-bar h2 { font-size: 18px; }
+      .rv-bar { padding: 8px 10px; gap: 6px; } .rv-bar h2 { font-size: 18px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .rv-bar .btn-ghost { padding: 0 10px; } .rv-bar .btn-ghost svg { display: none; }
       .rv-body { padding: 12px 8px 40px; gap: 12px; }
       .rv-table { font-size: 15px; } .rv-table td, .rv-table th { padding-left: 3px; padding-right: 3px; }
       .rv-table .hide-sm { display: none; }
@@ -876,6 +880,7 @@
     <div class="rv-bar">
       <button type="button" class="btn-ghost" id="donBack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg> 돌아가기</button>
       <h2 id="donTitle">기부금 영수증</h2>
+      <button type="button" class="btn-ghost" id="donPdf" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg> PDF 저장</button>
       <button type="button" class="btn-ghost" id="donPrint" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg> 출력</button>
     </div>
     <div class="rv-body">
@@ -963,6 +968,7 @@
         돌아가기
       </button>
       <h2 id="rvTitle">연말결산</h2>
+      <button type="button" class="btn-ghost" id="rvPdf" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg> PDF 저장</button>
       <button type="button" class="btn-ghost" id="rvPrint" disabled>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>
         출력
@@ -2218,7 +2224,7 @@
       if (start > end) { toast('시작일이 마지막 날보다 늦습니다. 날짜를 다시 골라 주세요.'); return; }
       rv.year = Number(start.slice(0, 4));
       rvSyncYearLabel(start, end);
-      rv.loading = true; rv.data = null; $('rvPrint').disabled = true;
+      rv.loading = true; rv.data = null; $('rvPrint').disabled = true; $('rvPdf').disabled = true;
       $('rvOut').innerHTML = '<div class="sheet rv-status" role="status">장부에서 불러오는 중입니다…</div>';
       const reqKey = start + '~' + end; rv.req = reqKey;
       google.script.run
@@ -2362,7 +2368,7 @@
         </div>
         <h3 class="sheet-title rv-months-title" style="margin:8px 0 0;border:none;padding:0">월별 내역 <small class="screen-only"><button type="button" class="btn-ghost" id="rvOpenAll" style="height:38px;font-size:14px">모두 펼치기</button></small></h3>
         <div class="rv-months">${monthsDetail}</div>`}`;
-      $('rvPrint').disabled = false;
+      $('rvPrint').disabled = false; $('rvPdf').disabled = false;
       const mt = $('rvMonthTable');
       if (mt) {
         const go = tr => { const el = $('rvm-' + tr.dataset.month); if (!el) return; el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -2372,6 +2378,69 @@
       const ri = $('rvItems'); if (ri) ri.addEventListener('click', openItemView);
       const oa = $('rvOpenAll');
       if (oa) oa.addEventListener('click', () => { const ds = [...document.querySelectorAll('.rv-month')]; const open = !ds.every(x => x.open); ds.forEach(x => x.open = open); oa.textContent = open ? '모두 접기' : '모두 펼치기'; });
+    }
+
+    // ══ PDF 파일로 저장 (출력물과 같은 모양) ══════════════
+    //  · 출력용(@media print) 모양을 화면 밖 A4 종이에 그대로 입혀서 html2pdf 로 저장
+    let pdfLibPromise = null;
+    function loadPdfLib() {
+      if (window.html2pdf) return Promise.resolve();
+      if (!pdfLibPromise) pdfLibPromise = new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+        s.onload = () => res(); s.onerror = () => { pdfLibPromise = null; rej(new Error('lib')); };
+        document.head.appendChild(s);
+      });
+      return pdfLibPromise;
+    }
+    // 출력용 규칙(body.report-open … / body.don-open …)을 .pdf-stage 안에서도 쓰이도록 한 번 복사
+    function ensurePdfCss() {
+      if ($('pdfCss')) return;
+      const out = [];
+      const conv = sel => sel.split(',').map(x => x.trim()).filter(x => !/>\s*\*?\s*:not\(/.test(x))
+        .map(x => x.replace(/^body\.report-open\b/, '.pdf-stage.pdf-report').replace(/^body\.don-open\b/, '.pdf-stage.pdf-don'))
+        .filter(x => x.startsWith('.pdf-stage')).join(', ');
+      for (const sh of document.styleSheets) {
+        let rules; try { rules = sh.cssRules; } catch (e) { continue; }
+        for (const r of rules) {
+          if (!(r instanceof CSSMediaRule) || !/print/.test(r.conditionText || r.media.mediaText)) continue;
+          for (const ir of r.cssRules) { if (!ir.selectorText) continue; const s = conv(ir.selectorText); if (s) out.push(`${s} { ${ir.style.cssText} }`); }
+        }
+      }
+      const st = document.createElement('style'); st.id = 'pdfCss'; st.textContent = out.join('\n'); document.head.appendChild(st);
+    }
+    async function savePdf(kind, node, filename) {
+      busy('PDF 파일 만드는 중', '잠시만 기다려 주세요…');
+      const holder = document.createElement('div'); holder.className = 'pdf-holder';
+      const stage = document.createElement('div');
+      stage.className = 'pdf-stage ' + (kind === 'report' ? 'pdf-report' : 'pdf-don');
+      try {
+        await loadPdfLib(); ensurePdfCss();
+        const copy = node.cloneNode(true);
+        copy.querySelectorAll('details').forEach(d => d.open = true);
+        copy.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+        stage.appendChild(copy); holder.appendChild(stage); document.body.appendChild(holder);
+        if (document.fonts) { try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 3000))]); } catch (e) {} }
+        const ios = /iP(hone|ad|od)/.test(navigator.userAgent);
+        await html2pdf().set({
+          margin: [12, 12, 12, 12], filename,
+          image: { type: 'jpeg', quality: 0.95 },
+          html2canvas: { scale: ios ? 1.3 : 1.6, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0 },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.rv-month', '.rv-sum', '.rv-print-head', '.dp-guide', '.sheet-title'] }
+        }).from(stage).save();
+        $('dlg').close(); toast(`PDF 파일로 저장했습니다: ${filename}`);
+      } catch (e) {
+        $('dlg').close();
+        toast(e && e.message === 'lib' ? 'PDF 도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.' : 'PDF를 만들지 못했습니다. 다시 눌러 주세요.');
+      } finally { holder.remove(); }
+    }
+    const safeName = s => String(s).replace(/[\\/:*?"<>|#&']/g, '').replace(/\s+/g, ' ').trim();
+    function pdfYearReport() {
+      if (!rv.data) return;
+      const d = rv.data, full = d.start.endsWith('-01-01') && d.end.endsWith('-12-31') && d.start.slice(0, 4) === d.end.slice(0, 4);
+      const name = full ? `엘벧엘교회 ${d.start.slice(0, 4)}년 연말결산 보고서.pdf` : `엘벧엘교회 재정 결산 ${d.start}~${d.end}.pdf`;
+      savePdf('report', $('rvOut'), safeName(name));
     }
     function printYearReport() {
       if (!rv.data) return;
@@ -2385,6 +2454,7 @@
       $('btnYear').addEventListener('click', openYearReport);
       $('rvBack').addEventListener('click', closeYearReport);
       $('rvPrint').addEventListener('click', printYearReport);
+      $('rvPdf').addEventListener('click', pdfYearReport);
       $('rvPrevY').addEventListener('click', () => rvSetYear(rv.year - 1));
       $('rvNextY').addEventListener('click', () => rvSetYear(rv.year + 1));
       $('rvGo').addEventListener('click', rvLoad);
@@ -2741,7 +2811,7 @@
     }
     function renderDonPaper() {
       const p = don.pick;
-      $('donDetail').hidden = !p; $('donPreviewWrap').hidden = !p; $('donPrint').disabled = !p;
+      $('donDetail').hidden = !p; $('donPreviewWrap').hidden = !p; $('donPrint').disabled = !p; $('donPdf').disabled = !p;
       if (!p) return;
       $('donPicked').innerHTML = `<span>${esc(p.name)} ${esc(p.role)}</span><span>${don.year}년 ${don.from}월~${don.to}월 헌금 <b>${won(p.total)}원</b></span>`;
       $('donLedgerLbl').textContent = `장부 합계 그대로 (${won(p.total)}원)`;
@@ -2798,23 +2868,25 @@
       const s = Math.min(1, box.clientWidth / paper.offsetWidth);
       inner.style.transform = `scale(${s})`; box.style.height = Math.ceil(paper.offsetHeight * s) + 'px';
     }
-    async function printDon() {
+    async function printDon(mode) {
       if (!don.pick) return;
+      const asPdf = mode === 'pdf', verb = asPdf ? 'PDF로 저장' : '출력';
       if (!digits($('donRrn').value) || !$('donAddr').value.trim()) {
         const r = await ask({ title: '비어 있는 칸이 있습니다', tone: 'warn',
-          html: `${!digits($('donRrn').value) ? '주민등록번호' : ''}${!digits($('donRrn').value) && !$('donAddr').value.trim() ? ', ' : ''}${!$('donAddr').value.trim() ? '주소' : ''}가 비어 있습니다.<br>그대로 출력하면 손으로 적어 넣어야 합니다.`,
-          actions: [{ label: '채우러 가기', value: false, kind: 'primary' }, { label: '그대로 출력', value: true, kind: 'secondary' }] });
+          html: `${!digits($('donRrn').value) ? '주민등록번호' : ''}${!digits($('donRrn').value) && !$('donAddr').value.trim() ? ', ' : ''}${!$('donAddr').value.trim() ? '주소' : ''}가 비어 있습니다.<br>그대로 ${verb}하면 빈칸으로 나옵니다.`,
+          actions: [{ label: '채우러 가기', value: false, kind: 'primary' }, { label: `그대로 ${verb}`, value: true, kind: 'secondary' }] });
         if (!r) { (!digits($('donRrn').value) ? $('donRrn') : $('donAddr')).focus(); return; }
       }
       if (donAmount() <= 0) { toast('기부금액이 0원입니다. 금액을 확인해 주세요.'); $('donAmt').focus(); return; }
       const go = async () => {
         renderDonPaper();
         if ($('donSign').checked && document.fonts) { try { await Promise.race([document.fonts.load(`26pt "Nanum Brush Script"`, don.pick.name), new Promise(r => setTimeout(r, 3000))]); } catch (e) {} }
+        if (asPdf) { savePdf('don', $('donPaperBox').firstElementChild, safeName(`기부금영수증 ${don.year}년 ${don.pick.name}.pdf`)); return; }
         requestAnimationFrame(() => window.print());
       };
       if (don.dirty || !(don.store && don.store.donors.has(don.pick.name))) {
         const r = await ask({ title: '이 성도 정보를 저장할까요?', html: '저장하면 다음 해에도 주민등록번호·주소·일련번호를 불러옵니다.',
-          actions: [{ label: '저장하고 출력', value: 'save', kind: 'primary' }, { label: '저장하지 않고 출력', value: 'print', kind: 'secondary' }, { label: '취소', value: false, kind: 'secondary' }] });
+          actions: [{ label: `저장하고 ${verb}`, value: 'save', kind: 'primary' }, { label: `저장하지 않고 ${verb}`, value: 'print', kind: 'secondary' }, { label: '취소', value: false, kind: 'secondary' }] });
         if (!r) return;
         if (r === 'save') { if (don.lock !== 'ok') { donSave(); return; } donSave(go); return; }
       }
@@ -2823,7 +2895,8 @@
     function bindDonView() {
       $('btnDon').addEventListener('click', openDonView);
       $('donBack').addEventListener('click', () => hideOverlay('donView', false));
-      $('donPrint').addEventListener('click', printDon);
+      $('donPrint').addEventListener('click', () => printDon('print'));
+      $('donPdf').addEventListener('click', () => printDon('pdf'));
       $('donPrevY').addEventListener('click', () => { don.year--; donLoad(); });
       $('donNextY').addEventListener('click', () => { don.year++; donLoad(); });
       $('donFromM').addEventListener('change', e => { don.from = Number(e.target.value); if (don.to < don.from) don.to = don.from; donLoad(); });
